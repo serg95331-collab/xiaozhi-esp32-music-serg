@@ -1,0 +1,13 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.h:43:18:virtual bool AudioCodec::IsOutputDrained() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:17:6:virtual void AudioCodec::OutputData(std::vector<short int>&)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:21:6:virtual bool AudioCodec::InputData(std::vector<short int>&)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:48:6:virtual void AudioCodec::SetInputGain(float)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:53:6:virtual void AudioCodec::EnableInput(bool)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:61:6:virtual void AudioCodec::EnableOutput(bool)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:11:1:AudioCodec::AudioCodec()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:14:1:AudioCodec::~AudioCodec()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:14:1:virtual AudioCodec::~AudioCodec()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/basic_string.h:706:7:constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/basic_string.h:296:7:constexpr void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_dispose() [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:29:6:virtual void AudioCodec::Start()	96	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.cc:40:6:virtual void AudioCodec::SetOutputVolume(int)	96	static

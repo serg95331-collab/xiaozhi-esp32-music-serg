@@ -1,0 +1,5 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/knob.cc:45:6:static void Knob::knob_callback(void*, void*)	48	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:243:5:std::_Function_base::~_Function_base()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/knob.cc:5:1:Knob::Knob(gpio_num_t, gpio_num_t)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/knob.cc:34:1:Knob::~Knob()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/knob.cc:41:6:void Knob::OnRotate(std::function<void(bool)>)	64	static

@@ -1,0 +1,20 @@
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:243:5:std::_Function_base::~_Function_base()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:471:7:)>&) [with _Res = void; _ArgTypes = {}]	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:38:1:Button::~Button()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:44:6:void Button::OnPressDown(std::function<void()>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:57:6:void Button::OnPressUp(std::function<void()>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:70:6:void Button::OnLongPress(std::function<void()>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:83:6:void Button::OnClick(std::function<void()>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:96:6:void Button::OnDoubleClick(std::function<void()>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:109:6:void Button::OnMultipleClick(std::function<void()>, uint8_t)	48	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:370:7:)>::function() [with _Res = void; _ArgTypes = {}]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:18:1:Button::Button(button_handle_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:9:1:AdcButton::AdcButton(const button_adc_config_t&)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:21:1:Button::Button(gpio_num_t, bool, uint16_t, uint16_t, bool)	48	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:589:7:) const [with _Res = void; _ArgTypes = {}]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:119:80:static constexpr void Button::OnMultipleClick(std::function<void()>, uint8_t)::<lambda(void*, void*)>::_FUN(void*, void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:101:74:static constexpr void Button::OnDoubleClick(std::function<void()>)::<lambda(void*, void*)>::_FUN(void*, void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:88:74:static constexpr void Button::OnClick(std::function<void()>)::<lambda(void*, void*)>::_FUN(void*, void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:75:78:static constexpr void Button::OnLongPress(std::function<void()>)::<lambda(void*, void*)>::_FUN(void*, void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:62:70:static constexpr void Button::OnPressUp(std::function<void()>)::<lambda(void*, void*)>::_FUN(void*, void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/button.cc:49:72:static constexpr void Button::OnPressDown(std::function<void()>)::<lambda(void*, void*)>::_FUN(void*, void*)	32	static

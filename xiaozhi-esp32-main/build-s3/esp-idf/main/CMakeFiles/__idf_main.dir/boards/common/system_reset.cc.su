@@ -1,0 +1,5 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/system_reset.cc:14:1:SystemReset::SystemReset(gpio_num_t, gpio_num_t)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/system_reset.cc:39:6:void SystemReset::ResetNvsFlash()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/system_reset.cc:66:6:void SystemReset::RestartInSeconds(int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/system_reset.cc:51:6:void SystemReset::ResetToFactory()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/system_reset.cc:26:6:void SystemReset::CheckButtons()	32	static

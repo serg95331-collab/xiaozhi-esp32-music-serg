@@ -1,0 +1,21 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/board.h:76:24:virtual Backlight* Board::GetBacklight()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/board.h:90:18:virtual bool Board::SupportsDeepSleepPowerOff()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:60:13:virtual std::string DualNetworkBoard::GetBoardType()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:80:19:virtual NetworkInterface* DualNetworkBoard::GetNetwork()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:84:13:virtual const char* DualNetworkBoard::GetNetworkStateIcon()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:88:6:virtual void DualNetworkBoard::SetPowerSaveLevel(PowerSaveLevel)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:92:13:virtual std::string DualNetworkBoard::GetBoardJson()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:96:13:virtual std::string DualNetworkBoard::GetDeviceStatusJson()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:75:6:virtual void DualNetworkBoard::SetNetworkEventCallback(NetworkEventCallback)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:64:6:virtual void DualNetworkBoard::StartNetwork()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/basic_string.h:448:7:static constexpr void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_S_copy(_CharT*, const _CharT*, size_type) [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/basic_string.h:706:7:constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/board.h:75:25:virtual std::string Board::GetUuid()	48	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/basic_string.h:296:7:constexpr void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_dispose() [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:23:13:NetworkType DualNetworkBoard::LoadNetworkTypeFromSettings(int32_t)	96	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:29:6:void DualNetworkBoard::SaveNetworkTypeToSettings(NetworkType)	96	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:45:6:void DualNetworkBoard::SwitchNetworkType()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/unique_ptr.h:200:12:constexpr void std::__uniq_ptr_impl<_Tp, _Dp>::reset(pointer) [with _Tp = Board; _Dp = std::default_delete<Board>]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:35:6:void DualNetworkBoard::InitializeCurrentBoard()	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:10:1:DualNetworkBoard::DualNetworkBoard(gpio_num_t, gpio_num_t, gpio_num_t, int32_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/dual_network_board.cc:98:1:cc)	32	static

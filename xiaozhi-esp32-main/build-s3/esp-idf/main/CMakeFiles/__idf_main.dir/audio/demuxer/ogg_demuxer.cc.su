@@ -1,0 +1,4 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/demuxer/ogg_demuxer.cc:10:6:void OggDemuxer::Reset()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/demuxer/ogg_demuxer.cc:39:5:static int OggDemuxer::GetOpusPacketDurationMs(const uint8_t*, size_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/demuxer/ogg_demuxer.cc:81:6:bool OggDemuxer::Finish() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/demuxer/ogg_demuxer.cc:91:8:size_t OggDemuxer::Process(const uint8_t*, size_t)	96	static

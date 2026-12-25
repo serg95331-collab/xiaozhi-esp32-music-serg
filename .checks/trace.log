@@ -1,0 +1,32 @@
+Executing action: reconfigure
+Running cmake in directory C:\Users\user\Documents\ChatGPT\xiaozhi\xiaozhi-esp32-main\build-debug
+Executing "cmake -G Ninja -B C:\Users\user\Documents\ChatGPT\xiaozhi\xiaozhi-esp32-main\build-debug -DPYTHON_DEPS_CHECKED=1 -DPYTHON=C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe -DESP_PLATFORM=1 -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.debug -DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.music -DCCACHE_ENABLE=True C:\Users\user\Documents\ChatGPT\xiaozhi\xiaozhi-esp32-main"...
+Timeout (0:00:30)!
+Thread 0x00002ecc (most recent call first):
+  File "C:\Espressif\tools\python\Lib\socket.py", line 294 in accept
+  File "C:\Espressif\tools\python\Lib\socket.py", line 625 in _fallback_socketpair
+  File "C:\Espressif\tools\python\Lib\asyncio\proactor_events.py", line 784 in _make_self_pipe
+  File "C:\Espressif\tools\python\Lib\asyncio\proactor_events.py", line 639 in __init__
+  File "C:\Espressif\tools\python\Lib\asyncio\windows_events.py", line 315 in __init__
+  File "C:\Espressif\tools\python\Lib\asyncio\events.py", line 699 in new_event_loop
+  File "C:\Espressif\tools\python\Lib\asyncio\events.py", line 810 in new_event_loop
+  File "C:\Espressif\tools\python\Lib\asyncio\runners.py", line 137 in _lazy_init
+  File "C:\Espressif\tools\python\Lib\asyncio\runners.py", line 59 in __enter__
+  File "C:\Espressif\tools\python\Lib\asyncio\runners.py", line 189 in run
+  File "C:\esp\v6.1.1\esp-idf/tools\idf_py_actions\tools.py", line 487 in __call__
+  File "C:\esp\v6.1.1\esp-idf/tools\idf_py_actions\tools.py", line 888 in ensure_build_directory
+  File "C:\esp\v6.1.1\esp-idf\tools\idf_py_actions\core_ext.py", line 264 in reconfigure
+  File "C:\esp\v6.1.1\esp-idf/tools/idf.py", line 277 in __call__
+  File "C:\esp\v6.1.1\esp-idf/tools/idf.py", line 865 in execute_tasks
+  File "C:\Espressif\tools\python\v6.1.1\venv\Lib\site-packages\click\core.py", line 907 in invoke
+  File "C:\Espressif\tools\python\v6.1.1\venv\Lib\site-packages\click\core.py", line 1939 in _process_result
+  File "C:\Espressif\tools\python\v6.1.1\venv\Lib\site-packages\click\core.py", line 2002 in invoke
+  File "C:\Espressif\tools\python\v6.1.1\venv\Lib\site-packages\rich_click\rich_command.py", line 215 in main
+  File "C:\Espressif\tools\python\v6.1.1\venv\Lib\site-packages\click\core.py", line 1569 in __call__
+  File "C:\Espressif\tools\python\v6.1.1\venv\Lib\site-packages\rich_click\rich_command.py", line 401 in __call__
+  File "C:\esp\v6.1.1\esp-idf/tools/idf.py", line 1317 in main
+  File "C:\esp\v6.1.1\esp-idf/tools/idf.py", line 1525 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 291 in run_path
+  File "<string>", line 1 in <module>

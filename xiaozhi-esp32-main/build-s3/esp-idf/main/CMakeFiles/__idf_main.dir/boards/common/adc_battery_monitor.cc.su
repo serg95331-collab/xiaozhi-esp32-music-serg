@@ -1,0 +1,10 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:32:38:static constexpr bool AdcBatteryMonitor::AdcBatteryMonitor(adc_unit_t, adc_channel_t, float, float, gpio_num_t)::<lambda(void*)>::_FUN(void*)	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:243:5:std::_Function_base::~_Function_base()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:3:1:AdcBatteryMonitor::AdcBatteryMonitor(adc_unit_t, adc_channel_t, float, float, gpio_num_t)	96	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:57:1:AdcBatteryMonitor::~AdcBatteryMonitor()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:68:6:bool AdcBatteryMonitor::IsCharging()	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:86:6:bool AdcBatteryMonitor::IsDischarging()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:90:9:uint8_t AdcBatteryMonitor::GetBatteryLevel()	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:104:6:void AdcBatteryMonitor::OnChargingStatusChanged(std::function<void(bool)>)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:108:6:void AdcBatteryMonitor::CheckBatteryStatus()	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/adc_battery_monitor.cc:46:21:static constexpr void AdcBatteryMonitor::AdcBatteryMonitor(adc_unit_t, adc_channel_t, float, float, gpio_num_t)::<lambda(void*)>::_FUN(void*)	32	static

@@ -1,0 +1,23 @@
+Command: ninja all
+[0/2] Re-checking globbed directories...
+[1/13] Performing build step for 'bootloader'
+[1/1] C:\Windows\system32\cmd.exe /C "cd /D C:\Users\user\Documents\ChatGPT\xiaozhi\xiaozhi-esp32-main\build-s3\bootloader && C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:/esp/v6.1.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/build-s3/bootloader/bootloader.bin"
+Bootloader binary size 0x40a0 bytes. 0x3f60 bytes (50%) free.
+[2/13] No install step for 'bootloader'
+[3/13] Completed 'bootloader'
+[4/13] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/ota.cc.obj
+[5/13] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/protocols/websocket_protocol.cc.obj
+[6/13] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/assets.cc.obj
+[7/13] Building CXX object esp-idf/main/CMakeFiles/__idf_main.dir/protocols/mqtt_protocol.cc.obj
+[8/13] Linking C static library esp-idf\main\libmain.a
+[9/13] Generating esp-idf/esp_system/ld/sections.ld
+Skipping linker script generation, section names unchanged
+[10/13] Linking CXX executable xiaozhi.elf
+[11/13] Generating binary image from built executable
+esptool v5.7.0
+Creating ESP32-S3 image...
+Merged 4 ELF sections.
+Successfully created ESP32-S3 image.
+Generated C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/build-s3/xiaozhi.bin
+[12/13] C:\Windows\system32\cmd.exe /C "cd /D C:\Users\user\Documents\ChatGPT\xiaozhi\xiaozhi-esp32-main\build-s3 && C:\Espressif\tools\python\v6.1.1\venv\Scripts\python.exe C:/esp/v6.1.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/build-s3/partition_table/partition-table.bin C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/build-s3/xiaozhi.bin"
+xiaozhi.bin binary size 0x20ae00 bytes. Smallest app partition is 0x3f0000 bytes. 0x1e5200 bytes (48%) free.

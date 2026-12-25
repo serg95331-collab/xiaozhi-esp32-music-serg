@@ -1,0 +1,14 @@
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_mutex.h:113:5:void std::mutex::lock()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:243:5:std::_Function_base::~_Function_base()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/device_state_machine.cc:25:1:DeviceStateMachine::DeviceStateMachine()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/device_state_machine.cc:28:13:static const char* DeviceStateMachine::GetStateName(DeviceState)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/device_state_machine.cc:35:6:bool DeviceStateMachine::IsValidTransition(DeviceState, DeviceState) const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/device_state_machine.cc:109:6:bool DeviceStateMachine::CanTransitionTo(DeviceState) const	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:388:7:)>&) [with _Res = void; _ArgTypes = {DeviceState, DeviceState}]	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:406:7:)>&&) [with _Res = void; _ArgTypes = {DeviceState, DeviceState}]	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/vector.tcc:557:7:) [with _Args = {int&, std::function<void(DeviceState, DeviceState)>}; _Tp = std::pair<int, std::function<void(DeviceState, DeviceState)> >; _Alloc = std::allocator<std::pair<int, std::function<void(DeviceState, DeviceState)> > >]	48	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:489:7:)>&&) [with _Res = void; _ArgTypes = {DeviceState, DeviceState}]	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/device_state_machine.cc:145:6:void DeviceStateMachine::RemoveStateChangeListener(int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/device_state_machine.cc:138:5:int DeviceStateMachine::AddStateChangeListener(StateCallback)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/device_state_machine.cc:153:6:void DeviceStateMachine::NotifyStateChange(DeviceState, DeviceState)	80	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/device_state_machine.cc:113:6:bool DeviceStateMachine::TransitionTo(DeviceState)	64	static

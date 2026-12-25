@@ -1,0 +1,19 @@
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:243:5:std::_Function_base::~_Function_base()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:471:7:)>&) [with _Res = void; _ArgTypes = {}]	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/application.h:51:25:static Application& Application::GetInstance()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:31:1:PowerSaveTimer::~PowerSaveTimer()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/basic_string.h:706:7:constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:91:6:void PowerSaveTimer::OnEnterSleepMode(std::function<void()>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:95:6:void PowerSaveTimer::OnExitSleepMode(std::function<void()>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:99:6:void PowerSaveTimer::OnShutdownRequest(std::function<void()>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:103:6:void PowerSaveTimer::SetDeepSleepOnShutdown(gpio_num_t)	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:370:7:)>::function() [with _Res = void; _ArgTypes = {}]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:11:1:PowerSaveTimer::PowerSaveTimer(int, int, int)	64	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/basic_string.h:296:7:constexpr void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_dispose() [with _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:589:7:) const [with _Res = void; _ArgTypes = {}]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:180:6:void PowerSaveTimer::ExitSleepMode()	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:174:6:void PowerSaveTimer::WakeUp()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:59:6:void PowerSaveTimer::ApplySettings()	112	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:36:6:void PowerSaveTimer::SetEnabled(bool)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:107:6:void PowerSaveTimer::PowerSaveCheck()	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/power_save_timer.cc:19:13:static constexpr void PowerSaveTimer::PowerSaveTimer(int, int, int)::<lambda(void*)>::_FUN(void*)	32	static

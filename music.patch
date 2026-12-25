@@ -1,0 +1,1451 @@
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -1233,6 +1233,9 @@
+ if(IDF_TARGET STREQUAL "esp32s3")
+     list(APPEND MAIN_PRIV_REQUIRES_EXTRA esp_driver_usb_serial_jtag)
+ endif()
++if(CONFIG_MUSIC_PLAYER)
++    list(APPEND SOURCES "music/music.cc" "music/media_reader.cc" "music/music_tools.cc" "music/validation.cc")
++endif()
+ idf_component_register(SRCS ${SOURCES}
+                     EMBED_FILES ${LANG_SOUNDS} ${COMMON_SOUNDS}
+                     INCLUDE_DIRS ${INCLUDE_DIRS}
+@@ -1255,6 +1258,8 @@
+                         esp_app_format
+                         app_update
+                         http_parser
++                        esp_http_client
++                        nvs_flash
+                         spi_flash
+                         mbedtls
+                         console
+--- a/main/Kconfig.projbuild
++++ b/main/Kconfig.projbuild
+@@ -1280,3 +1280,25 @@
+ endmenu
+ 
+ endmenu
++
++config BREAD_HEADLESS
++    bool "Bread Compact Wi-Fi without OLED"
++    depends on BOARD_TYPE_BREAD_COMPACT_WIFI
++    default n
++
++menuconfig MUSIC_PLAYER
++    bool "Music v1 (trusted authenticated MCP gateway only)"
++    depends on IDF_TARGET_ESP32S3 && SPIRAM
++    default n
++    help
++        Enable only on a bench with authenticated TLS control and provisioned mTLS credentials.
++
++if MUSIC_PLAYER
++config MUSIC_HOST
++    string "Trusted media host (DNS name only, HTTPS port 443)"
++    default "music.local"
++config MUSIC_BLOCKS
++    int "PSRAM ring in 20 ms PCM frames"
++    range 10 50
++    default 25
++endif
+--- a/main/application.cc
++++ b/main/application.cc
+@@ -1,4 +1,8 @@
+ #include "application.h"
++#if CONFIG_MUSIC_PLAYER
++#include "music/music.h"
++#include "music/music_tools.h"
++#endif
+ #include "assets.h"
+ #include "assets/lang_config.h"
+ #include "audio_codec.h"
+@@ -94,7 +98,17 @@
+     vEventGroupDelete(event_group_);
+ }
+ 
+-bool Application::SetDeviceState(DeviceState state) { return state_machine_.TransitionTo(state); }
++bool Application::SetDeviceState(DeviceState state) {
++#if CONFIG_MUSIC_PLAYER
++    if (state == kDeviceStateUpgrading || state == kDeviceStateWifiConfiguring ||
++        state == kDeviceStateAudioTesting || state == kDeviceStateFatalError) {
++        music::Stop();
++    } else if (state != kDeviceStateIdle) {
++        music::Interrupt();
++    }
++#endif
++    return state_machine_.TransitionTo(state);
++}
+ 
+ void Application::Initialize() {
+     auto& board = Board::GetInstance();
+@@ -118,6 +132,9 @@
+         xEventGroupSetBits(event_group_, MAIN_EVENT_SEND_AUDIO);
+     };
+     callbacks.on_wake_word_detected = [this](const std::string& wake_word) {
++#if CONFIG_MUSIC_PLAYER
++        music::Interrupt();
++#endif
+         xEventGroupSetBits(event_group_, MAIN_EVENT_WAKE_WORD_DETECTED);
+     };
+     callbacks.on_vad_change = [this](bool speaking) {
+@@ -151,6 +168,9 @@
+     // Add MCP common tools (only once during initialization)
+     auto& mcp_server = McpServer::GetInstance();
+     mcp_server.AddCommonTools();
++#if CONFIG_MUSIC_PLAYER
++    music::Register(mcp_server);
++#endif
+     mcp_server.AddUserOnlyTools();
+     // Registration is complete here, so this is the only place the whole inventory exists.
+     // It is logged because a server that accepts a bounded number of tools drops the rest
+@@ -799,7 +819,11 @@
+         } else if (strcmp(type->valuestring, "mcp") == 0) {
+             auto payload = cJSON_GetObjectItem(root, "payload");
+             if (cJSON_IsObject(payload)) {
++#if CONFIG_MUSIC_PLAYER
++                McpServer::GetInstance().ParseMessage(payload, nullptr, protocol_->TrustedMusic());
++#else
+                 McpServer::GetInstance().ParseMessage(payload);
++#endif
+             }
+         } else if (strcmp(type->valuestring, "system") == 0) {
+             auto command = cJSON_GetObjectItem(root, "command");
+@@ -892,9 +916,19 @@
+     }
+ }
+ 
+-void Application::ToggleChatState() { xEventGroupSetBits(event_group_, MAIN_EVENT_TOGGLE_CHAT); }
+-
+-void Application::StartListening() { xEventGroupSetBits(event_group_, MAIN_EVENT_START_LISTENING); }
++void Application::ToggleChatState() {
++#if CONFIG_MUSIC_PLAYER
++    music::Interrupt();
++#endif
++    xEventGroupSetBits(event_group_, MAIN_EVENT_TOGGLE_CHAT);
++}
++
++void Application::StartListening() {
++#if CONFIG_MUSIC_PLAYER
++    music::Interrupt();
++#endif
++    xEventGroupSetBits(event_group_, MAIN_EVENT_START_LISTENING);
++}
+ 
+ void Application::StopListening() { xEventGroupSetBits(event_group_, MAIN_EVENT_STOP_LISTENING); }
+ 
+@@ -1470,6 +1504,10 @@
+ }
+ 
+ uint32_t Application::BeginTts() {
++#if CONFIG_MUSIC_PLAYER
++    music::Interrupt();
++#endif
++
+     std::lock_guard<std::mutex> lock(tts_buffer_mutex_);
+     ClearTtsBufferLocked();
+     tts_accepting_ = false;
+@@ -1585,6 +1623,10 @@
+ }
+ 
+ void Application::WakeWordInvoke(const std::string& wake_word) {
++#if CONFIG_MUSIC_PLAYER
++    music::Interrupt();
++#endif
++
+     if (!protocol_) {
+         return;
+     }
+--- a/main/audio/audio_service.cc
++++ b/main/audio/audio_service.cc
+@@ -1,4 +1,10 @@
+ #include "audio_service.h"
++#if CONFIG_MUSIC_PLAYER
++#include "music/music.h"
++#endif
++#if CONFIG_MUSIC_PLAYER
++#include "application.h"
++#endif
+ #include <esp_log.h>
+ #include <cstring>
+ 
+@@ -171,6 +177,9 @@
+ }
+ 
+ void AudioService::Stop() {
++#if CONFIG_MUSIC_PLAYER
++    music::Stop();
++#endif
+     esp_timer_stop(audio_power_timer_);
+     service_stopped_.store(true);
+     xEventGroupSetBits(event_group_, AS_EVENT_AUDIO_TESTING_RUNNING | AS_EVENT_WAKE_WORD_RUNNING |
+@@ -324,10 +333,39 @@
+ }
+ 
+ void AudioService::AudioOutputTask() {
++#if CONFIG_MUSIC_PLAYER
++    std::vector<int16_t> music_pcm;
++#endif
+     while (true) {
+         std::unique_lock<std::mutex> lock(audio_queue_mutex_);
++#if CONFIG_MUSIC_PLAYER
++        if (audio_playback_queue_.empty() && !service_stopped_.load()) {
++            auto idle = [] { return Application::GetInstance().GetDeviceState() == kDeviceStateIdle; };
++            if (idle() && IsPlaybackDrainedLocked() && music::Active()) {
++                auto ticket = music::Prepare(music_pcm, codec_->output_sample_rate(),
++                                             codec_->output_channels(), codec_->IsOutputDrained());
++                if (ticket) {
++                    lock.unlock();
++                    if (!codec_->output_enabled()) {
++                        esp_timer_stop(audio_power_timer_);
++                        esp_timer_start_periodic(audio_power_timer_, AUDIO_POWER_CHECK_INTERVAL_MS * 1000);
++                        codec_->EnableOutput(true);
++                    }
++                    if (idle() && !service_stopped_.load() && music::Current(ticket)) {
++                        codec_->OutputData(music_pcm);
++                        last_output_time_ = std::chrono::steady_clock::now();
++                        music::Complete(ticket);
++                    }
++                    continue;
++                }
++            }
++            audio_queue_cv_.wait_for(lock, std::chrono::milliseconds(music::Active() ? 10 : 100));
++            continue;
++        }
++#else
+         audio_queue_cv_.wait(
+             lock, [this]() { return !audio_playback_queue_.empty() || service_stopped_.load(); });
++#endif
+         if (service_stopped_.load()) {
+             break;
+         }
+@@ -620,6 +658,9 @@
+ 
+ bool AudioService::PushPacketToDecodeQueue(std::unique_ptr<AudioStreamPacket> packet, bool wait) {
+     std::unique_lock<std::mutex> lock(audio_queue_mutex_);
++#if CONFIG_MUSIC_PLAYER
++    music::Interrupt();
++#endif
+     const uint32_t generation = playback_generation_;
+     if (audio_decode_queue_.size() >= MAX_DECODE_PACKETS_IN_QUEUE) {
+         if (wait) {
+@@ -808,6 +849,9 @@
+ void AudioService::SetCallbacks(AudioServiceCallbacks& callbacks) { callbacks_ = callbacks; }
+ 
+ void AudioService::PlaySound(const std::string_view& ogg) {
++#if CONFIG_MUSIC_PLAYER
++    music::Interrupt();
++#endif
+     if (!codec_->output_enabled()) {
+         esp_timer_stop(audio_power_timer_);
+         esp_timer_start_periodic(audio_power_timer_, AUDIO_POWER_CHECK_INTERVAL_MS * 1000);
+@@ -832,6 +876,9 @@
+ }
+ 
+ bool AudioService::IsIdle() {
++#if CONFIG_MUSIC_PLAYER
++    if (music::Active()) return false;
++#endif
+     std::lock_guard<std::mutex> lock(audio_queue_mutex_);
+     return audio_encode_queue_.empty() && IsPlaybackDrainedLocked() && audio_testing_queue_.empty();
+ }
+@@ -887,6 +934,9 @@
+         // input task instead of closing the codec from the esp_timer task.
+         xEventGroupSetBits(event_group_, AS_EVENT_AUDIO_INPUT_STOP_REQUEST);
+     }
++#if CONFIG_MUSIC_PLAYER
++    if (music::Active()) return;
++#endif
+     if (output_elapsed > AUDIO_POWER_TIMEOUT_MS && codec_->output_enabled()) {
+         // Keep TX clock when duplex RX is active; otherwise RX may stall on some boards.
+         if (!(codec_->duplex() && codec_->input_enabled())) {
+--- a/main/boards/bread-compact-wifi/compact_wifi_board.cc
++++ b/main/boards/bread-compact-wifi/compact_wifi_board.cc
+@@ -1,4 +1,9 @@
++#include "sdkconfig.h"
+ #include "wifi_board.h"
++#if CONFIG_MUSIC_PLAYER
++#include "music/music.h"
++#endif
++
+ #include "codecs/no_audio_codec.h"
+ #include "display/oled_display.h"
+ #include "system_reset.h"
+@@ -109,26 +114,35 @@
+         // the BOOT button only.
+         power_save_timer_ = new PowerSaveTimer(-1, -1, -1);
+         power_save_timer_->OnEnterSleepMode([this]() {
++#if CONFIG_MUSIC_PLAYER
++            music::Stop();
++#endif
+             GetDisplay()->SetPowerSaveMode(true);
+         });
+         power_save_timer_->OnExitSleepMode([this]() {
+             // The shutdown step switched the panel off explicitly, so bring it
+             // back here: SetPowerSaveMode() only switches the panel when the
+             // web config enables ps_display_off.
+-            esp_lcd_panel_disp_on_off(panel_, true);
++            if (panel_) esp_lcd_panel_disp_on_off(panel_, true);
+             GetDisplay()->SetPowerSaveMode(false);
+         });
+         power_save_timer_->OnShutdownRequest([this]() {
+             // Power the panel off explicitly before the deep sleep entry:
+             // SetPowerSaveMode() only switches the panel when the web config
+             // enables ps_display_off, and the sleep must not leave the OLED lit.
+-            esp_lcd_panel_disp_on_off(panel_, false);
++#if CONFIG_MUSIC_PLAYER
++            music::Stop();
++#endif
++            if (panel_) esp_lcd_panel_disp_on_off(panel_, false);
+         });
+         power_save_timer_->SetDeepSleepOnShutdown(BOOT_BUTTON_GPIO);
+         power_save_timer_->SetEnabled(true);
+     }
+ 
+     void InitializeButtons() {
++#if CONFIG_MUSIC_PLAYER
++        boot_button_.OnLongPress([]() { music::Stop(); });
++#endif
+         boot_button_.OnClick([this]() {
+             auto& app = Application::GetInstance();
+             if (app.GetDeviceState() == kDeviceStateStarting) {
+@@ -190,8 +204,12 @@
+         touch_button_(TOUCH_BUTTON_GPIO),
+         volume_up_button_(VOLUME_UP_BUTTON_GPIO),
+         volume_down_button_(VOLUME_DOWN_BUTTON_GPIO) {
++#if CONFIG_BREAD_HEADLESS
++        display_ = new NoDisplay();
++#else
+         InitializeDisplayI2c();
+         InitializeSsd1306Display();
++#endif
+         InitializePowerSaveTimer();
+         InitializeButtons();
+         InitializeTools();
+--- a/main/mcp_server.cc
++++ b/main/mcp_server.cc
+@@ -3,7 +3,11 @@
+  * Revisions: 2024-11-05 (legacy) and 2026-07-28 (per-request metadata)
+  */
+ 
++#include "sdkconfig.h"
+ #include "mcp_server.h"
++#if CONFIG_MUSIC_PLAYER
++#include "music/music_tools.h"
++#endif
+ #include <esp_app_desc.h>
+ #include <esp_log.h>
+ #include <algorithm>
+@@ -157,7 +161,7 @@
+     }
+ }
+ 
+-void McpServer::ParseMessage(const cJSON* json, ResponseSender response_sender) {
++void McpServer::ParseMessage(const cJSON* json, ResponseSender response_sender, bool trusted_music) {
+     McpRequestContext context;
+     auto id = cJSON_GetObjectItemCaseSensitive(json, "id");
+     if (cJSON_IsString(id)) {
+@@ -279,6 +283,18 @@
+                 return;
+             }
+         }
++#if CONFIG_MUSIC_PLAYER
++        if (tool->name().starts_with("self.music.")) {
++            if (!trusted_music) {
++                ReplyResult(context, R"({"isError":true,"content":[{"type":"text","text":"{\"ok\":false,\"code\":\"DENIED\",\"retryable\":false}"}]})", response_sender);
++                return;
++            }
++            if (!music::Valid(tool->name(), arguments)) {
++                ReplyError(context, -32602, "Invalid music arguments", response_sender);
++                return;
++            }
++        }
++#endif
+         DoToolCall(std::move(context), std::move(tool), arguments, std::move(response_sender));
+     } else {
+         ReplyError(context, -32601, "Method not implemented: " + std::string(method_name),
+@@ -448,7 +464,11 @@
+                                          response_sender = std::move(response_sender)]() {
+         auto result = tool->Call(arguments, context);
+         if (!result) {
+-            if (context.modern) {
++            if (context.modern
++#if CONFIG_MUSIC_PLAYER
++                || tool->name().starts_with("self.music.")
++#endif
++            ) {
+                 std::string error = "{\"isError\":true,\"content\":[{\"type\":\"text\",\"text\":";
+                 error += JsonString(result.error().c_str());
+                 error += "}]}";
+--- a/main/mcp_server.h
++++ b/main/mcp_server.h
+@@ -618,7 +618,8 @@
+                  const PropertyList& properties, ContextToolCallback callback);
+     void AddUserOnlyTool(const std::string& name, const std::string& description,
+                          const PropertyList& properties, ToolCallback callback);
+-    void ParseMessage(const cJSON* json, ResponseSender response_sender = nullptr);
++    void ParseMessage(const cJSON* json, ResponseSender response_sender = nullptr,
++                      bool trusted_music = false);
+     void ParseMessage(const std::string& message, ResponseSender response_sender = nullptr);
+ 
+ private:
+--- a/main/protocols/mqtt_protocol.cc
++++ b/main/protocols/mqtt_protocol.cc
+@@ -123,9 +123,12 @@
+     });
+ 
+     mqtt_->OnMessage([this](const std::string& topic, const std::string& payload) {
++#if CONFIG_MUSIC_PLAYER
++        if (payload.find("\\u0000") != std::string::npos) return;
++#endif
+         cJSON* root = cJSON_Parse(payload.c_str());
+         if (root == nullptr) {
+-            ESP_LOGE(TAG, "Failed to parse json message %s", payload.c_str());
++            ESP_LOGE(TAG, "Failed to parse json message");
+             return;
+         }
+         cJSON* type = cJSON_GetObjectItem(root, "type");
+@@ -186,6 +189,9 @@
+             ESP_LOGW(TAG, "Failed to resolve MQTT host %s", broker_address.c_str());
+         }
+     }
++#if CONFIG_MUSIC_PLAYER
++    trusted_music_ = broker_port == 8883 && !username.empty() && !password.empty();
++#endif
+     if (auto connected = mqtt_->Connect(broker_address, broker_port, client_id, username, password);
+         !connected) {
+         ESP_LOGE(TAG, "Failed to connect to endpoint: %s", connected.error().ToString().c_str());
+@@ -203,7 +209,7 @@
+         return false;
+     }
+     if (!mqtt_->Publish(publish_topic_, text)) {
+-        ESP_LOGE(TAG, "Failed to publish message: %s", text.c_str());
++        ESP_LOGE(TAG, "Failed to publish message");
+         SetError(Lang::Strings::SERVER_ERROR);
+         return false;
+     }
+--- a/main/protocols/protocol.h
++++ b/main/protocols/protocol.h
+@@ -1,6 +1,7 @@
+ #ifndef PROTOCOL_H
+ #define PROTOCOL_H
+ 
++#include "sdkconfig.h"
+ #include <cJSON.h>
+ #include <chrono>
+ #include <functional>
+@@ -42,6 +43,12 @@
+ 
+ class Protocol {
+ public:
++#if CONFIG_MUSIC_PLAYER
++    bool TrustedMusic() const { return trusted_music_; }
++protected:
++    bool trusted_music_ = false;
++public:
++#endif
+     virtual ~Protocol() = default;
+ 
+     // Shared device capability source for transport hello and OTA protocol.features.
+--- a/main/protocols/websocket_protocol.cc
++++ b/main/protocols/websocket_protocol.cc
+@@ -59,7 +59,7 @@
+     }
+ 
+     if (!websocket_->Send(text)) {
+-        ESP_LOGE(TAG, "Failed to send text: %s", text.c_str());
++        ESP_LOGE(TAG, "Failed to send text");
+         SetError(Lang::Strings::SERVER_ERROR);
+         return false;
+     }
+@@ -94,6 +94,9 @@
+         return false;
+     }
+ 
++#if CONFIG_MUSIC_PLAYER
++    trusted_music_ = url.starts_with("wss://") && !token.empty();
++#endif
+     if (!token.empty()) {
+         // If token not has a space, add "Bearer " prefix
+         if (token.find(" ") == std::string::npos) {
+@@ -141,6 +144,10 @@
+             }
+         } else {
+             // Parse JSON data
++#if CONFIG_MUSIC_PLAYER
++            // cJSON exposes NUL-terminated strings. Reject embedded truncation before parsing.
++            if (std::string_view(data, len).find("\\u0000") != std::string_view::npos) return;
++#endif
+             auto root = cJSON_ParseWithLength(data, len);
+             auto type = cJSON_GetObjectItem(root, "type");
+             if (cJSON_IsString(type)) {
+@@ -152,7 +159,7 @@
+                     }
+                 }
+             } else {
+-                ESP_LOGE(TAG, "Missing message type, data: %s", std::string(data, len).c_str());
++                ESP_LOGE(TAG, "Missing message type");
+             }
+             cJSON_Delete(root);
+         }
+--- /dev/null
++++ b/main/music/media_reader.cc
+@@ -0,0 +1,103 @@
++#include <esp_heap_caps.h>
++#include <esp_http_client.h>
++#include <nvs.h>
++#include <cctype>
++#include <cstring>
++#include <memory>
++#include "sdkconfig.h"
++#include "stream.h"
++
++namespace music {
++namespace {
++struct Credentials {
++    char ca[4096], cert[4096], key[4096];
++    ~Credentials() {
++        volatile char* p = key;
++        for (size_t i = 0; i < sizeof(key); ++i)
++            p[i] = 0;
++    }
++    bool Load() {
++        nvs_handle_t h;
++        if (nvs_open("music", NVS_READONLY, &h) != ESP_OK)
++            return false;
++        auto get = [&](const char* name, char* dest) {
++            size_t size = 4096;
++            return nvs_get_str(h, name, dest, &size) == ESP_OK && size > 1;
++        };
++        bool ok = get("ca", ca) && get("cert", cert) && get("key", key);
++        nvs_close(h);
++        return ok;
++    }
++};
++
++esp_err_t Header(esp_http_client_event_t* evt) {
++    if (evt->event_id == HTTP_EVENT_ON_HEADER && evt->header_key && evt->header_value) {
++        char key[32] = {};
++        size_t len = strlen(evt->header_key);
++        if (len < sizeof(key)) {
++            for (size_t i = 0; i < len; ++i)
++                key[i] = std::tolower((unsigned char)evt->header_key[i]);
++            static_cast<Headers*>(evt->user_data)->Add(key, evt->header_value);
++        }
++    }
++    return ESP_OK;
++}
++}  // namespace
++Result Read(const Source& s) {
++    constexpr std::string_view host = CONFIG_MUSIC_HOST;
++    if (host.empty() || host.size() > 253 ||
++        host.find_first_not_of(
++            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-") != host.npos)
++        return {"DENIED"};
++    if (heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) < 32768)
++        return {"NO_MEMORY"};
++    std::unique_ptr<Credentials> creds(new (std::nothrow) Credentials);
++    if (!creds)
++        return {"NO_MEMORY"};
++    if (!creds->Load())
++        return {"DENIED"};
++    auto url = "https://" + std::string(host) + "/v1/playbacks/" + s.playback +
++               "/audio?start_ms=" + std::to_string(s.start);
++    Headers headers{s.start, (s.duration - s.start) * 32};
++    esp_http_client_config_t cfg{};
++    cfg.url = url.c_str();
++    cfg.cert_pem = creds->ca;
++    cfg.client_cert_pem = creds->cert;
++    cfg.client_key_pem = creds->key;
++    cfg.disable_auto_redirect = true;
++    cfg.timeout_ms = 5000;
++    cfg.event_handler = Header;
++    cfg.user_data = &headers;
++    auto client = esp_http_client_init(&cfg);
++    if (!client)
++        return {"NO_MEMORY"};
++    struct Cleanup {
++        esp_http_client_handle_t client;
++        ~Cleanup() { esp_http_client_cleanup(client); }
++    } cleanup{client};
++    if (!Current(s.ticket))
++        return {};
++    auto opened = esp_http_client_open(client, 0);
++    if (opened != ESP_OK) {
++        int tls = 0, flags = 0;
++        esp_http_client_get_and_clear_last_tls_error(client, &tls, &flags);
++        if (flags)
++            return {"DENIED"};
++        return {opened == ESP_ERR_NO_MEM ? "NO_MEMORY" : "NETWORK"};
++    }
++    if (!Current(s.ticket))
++        return {};
++    esp_http_client_set_timeout_ms(client, 3000);
++    auto size = esp_http_client_fetch_headers(client);
++    if (size < 0 && esp_http_client_get_status_code(client) <= 0)
++        return {"NETWORK"};
++    auto result = headers.Validate(esp_http_client_get_status_code(client), size);
++    if (result.error)
++        return result;
++    if (esp_http_client_is_chunked_response(client))
++        return {"BAD_STREAM"};
++    return Receive(s, [client](uint8_t* data, int len) {
++        return esp_http_client_read(client, reinterpret_cast<char*>(data), len);
++    });
++}
++}  // namespace music
+--- /dev/null
++++ b/main/music/music.cc
+@@ -0,0 +1,264 @@
++#include "music.h"
++#include <algorithm>
++#include <chrono>
++#include <condition_variable>
++#include <mutex>
++#include <string_view>
++#ifdef ESP_PLATFORM
++#include <esp_heap_caps.h>
++#include <esp_random.h>
++#include <freertos/FreeRTOS.h>
++#include <freertos/task.h>
++#include "sdkconfig.h"
++#else
++#include <thread>
++#endif
++
++namespace music {
++namespace {
++using namespace std::chrono;
++using Clock = steady_clock;
++constexpr int capacity = CONFIG_MUSIC_BLOCKS;
++enum State { stopped, pending, buffering, playing, interrupted, paused, ended, failed };
++constexpr const char* names[] = {"stopped",     "pending", "buffering", "playing",
++                                 "interrupted", "paused",  "ended",     "error"};
++struct Entry {
++    Command cmd;
++    Clock::time_point until;
++};
++std::array<Entry, 8> cache;
++unsigned cursor = 0;
++std::mutex mu;
++std::condition_variable cv;
++State state = stopped;
++std::string playback, track, last;
++int pos = 0, duration = 0, retries = 0;
++const char* error = nullptr;
++uint32_t generation = 1;
++bool running = false, requested = false, streaming = false;
++Frame* ring = nullptr;
++int front = 0, count = 0;
++int previous = 0;
++
++void Cancel(State next) {
++    if (!++generation)
++        ++generation;
++    requested = streaming = false;
++    front = count = 0;
++    previous = 0;
++    if (next != buffering) {
++        free(ring);
++        ring = nullptr;
++    }
++    state = next;
++    cv.notify_all();
++}
++void Clear() {
++    Cancel(stopped);
++    playback.clear();
++    track.clear();
++    last.clear();
++    error = nullptr;
++    pos = duration = 0;
++}
++void Fail(const char* code) {
++    Cancel(failed);
++    error = code;
++}
++std::string Quote(const std::string& id) {
++    // All these fields are restricted to ASCII identifiers at the MCP boundary.
++    return id.empty() ? "null" : "\"" + id + "\"";
++}
++std::string Fields(std::string_view code) {
++    return "\"code\":\"" + std::string(code) +
++           "\",\"retryable\":" + ((code == "NETWORK" || code == "BUSY") ? "true" : "false");
++}
++Response Reject(const char* code) { return {"{\"ok\":false," + Fields(code) + "}", true}; }
++Response Ack(const Command& c) {
++    return {"{\"ok\":true,\"accepted\":true,\"request_id\":" + Quote(c.request) +
++            ",\"playback_id\":" + Quote(c.playback) + "}"};
++}
++
++// One owner for HTTP. New requests coalesce while the old socket unwinds.
++void Worker() {
++    std::unique_lock lock(mu);
++    while (requested) {
++        requested = false;
++        Source s{generation, playback, pos, duration};
++        lock.unlock();
++        auto r = Read(s);
++        lock.lock();
++        if (generation != s.ticket)
++            continue;
++        if (!r.error)
++            break;
++        if (std::string_view(r.error) != "NETWORK" || retries >= 3 || r.retry_after > 10) {
++            Fail(r.error);
++            break;
++        }
++        Cancel(buffering);
++        auto token = generation;
++        int delay = std::max(1 << retries++, r.retry_after) * 1000;
++#ifdef ESP_PLATFORM
++        delay += esp_random() % 251;
++#endif
++        if (!cv.wait_for(lock, milliseconds(delay), [=] { return token != generation; }))
++            requested = true;
++    }
++    running = false;
++}
++
++void Start() {
++    if (!ring) {
++#ifdef ESP_PLATFORM
++        ring = static_cast<Frame*>(
++            heap_caps_malloc(sizeof(Frame) * capacity, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
++#else
++        ring = static_cast<Frame*>(malloc(sizeof(Frame) * capacity));
++#endif
++        if (!ring)
++            return Fail("NO_MEMORY");
++    }
++    state = buffering;
++    requested = true;
++    if (running)
++        return;
++    running = true;
++#ifdef ESP_PLATFORM
++    if (xTaskCreate(
++            [](void*) {
++                Worker();
++                vTaskDelete(nullptr);
++            },
++            "music", 9216, nullptr, 3, nullptr) != pdPASS) {
++        running = false;
++        Fail("NO_MEMORY");
++    }
++#else
++    std::thread(Worker).detach();
++#endif
++}
++}  // namespace
++
++Response Execute(const Command& c) {
++    std::lock_guard lock(mu);
++    if (c.op == "status") {
++        return {"{\"ok\":true,\"state\":\"" + std::string(names[state]) +
++                "\",\"playback_id\":" + Quote(playback) + ",\"track_id\":" + Quote(track) +
++                ",\"position_ms\":" + std::to_string(pos) + ",\"duration_ms\":" +
++                std::to_string(duration) + ",\"last_request_id\":" + Quote(last) +
++                ",\"error\":" + (error ? "{" + Fields(error) + "}" : "null") + "}"};
++    }
++    auto now = Clock::now();
++    for (const auto& e : cache)
++        if (e.until > now && e.cmd.request == c.request)
++            return e.cmd == c ? Ack(c) : Reject("CONFLICT");
++    if (c.op == "play") {
++        Cancel(pending);
++        playback = c.playback;
++        track = c.track;
++        pos = c.start;
++        duration = c.duration;
++        retries = 0;
++        error = nullptr;
++    } else if (playback.empty() || playback != c.playback)
++        return Reject("STALE_SESSION");
++    else if (c.op == "stop")
++        Clear();
++    else if (c.op == "pause" && state >= pending && state <= paused)
++        Cancel(paused);
++    else if (c.op == "resume" && (state == paused || state == interrupted))
++        Cancel(pending);
++    else
++        return Reject("BAD_STATE");
++    if (state != stopped)
++        last = c.request;
++    cache[cursor++ % cache.size()] = {c, now + seconds(60)};
++    return Ack(c);
++}
++
++void Stop() {
++    std::lock_guard lock(mu);
++    Clear();
++}
++void Interrupt() {
++    std::lock_guard lock(mu);
++    if (state == playing || state == buffering)
++        Cancel(interrupted);
++}
++bool Active() {
++    std::lock_guard lock(mu);
++    return running || (state >= pending && state <= playing);
++}
++bool Current(uint32_t ticket) {
++    std::lock_guard lock(mu);
++    return ticket == generation;
++}
++bool Push(uint32_t ticket, const Frame& frame) {
++    std::unique_lock lock(mu);
++    cv.wait(lock, [=] { return generation != ticket || count < capacity; });
++    if (generation != ticket)
++        return false;
++    ring[(front + count) % capacity] = frame;
++    ++count;
++    return true;
++}
++uint32_t Prepare(std::vector<int16_t>& pcm, int rate, int channels, bool drained) {
++    std::lock_guard lock(mu);
++    if (state == pending && drained) {
++#ifdef ESP_PLATFORM
++        if (heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) < 12288 ||
++            heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT) < 45056) {
++            Fail("NO_MEMORY");
++            return 0;
++        }
++#endif
++        if (channels != 1 || (rate != 16000 && rate != 24000 && rate != 32000 && rate != 48000))
++            Fail("BAD_STREAM");
++        else {
++            pcm.resize(rate / 50);
++            Start();
++        }
++    }
++    if (state != playing && state != buffering)
++        return 0;
++    if (!count) {
++        streaming = false;
++        state = buffering;
++        return 0;
++    }
++    if (!streaming && count < std::min(10, (duration - pos) / 20))
++        return 0;
++    streaming = true;
++    auto& frame = ring[front];
++    // Integer linear interpolation, preserving the last sample across block boundaries.
++    int n = rate / 50;
++    for (int i = 0; i < n; ++i) {
++        int x = (i + 1) * 320;
++        int j = x / n, frac = x % n;
++        auto sample = [&](int k) -> int {
++            if (!k)
++                return previous;
++            int b = 2 * (k - 1);
++            return static_cast<int16_t>(frame[b] | (frame[b + 1] << 8));
++        };
++        int a = sample(j);
++        pcm[i] = frac ? (a * (n - frac) + sample(j + 1) * frac) / n : a;
++    }
++    previous = pcm.back();
++    front = (front + 1) % capacity;
++    --count;
++    cv.notify_one();
++    return generation;
++}
++void Complete(uint32_t ticket) {
++    std::lock_guard lock(mu);
++    if (ticket != generation)
++        return;
++    pos += 20;
++    if (pos == duration)
++        Cancel(ended);
++    else
++        state = playing;
++}
++}  // namespace music
+--- /dev/null
++++ b/main/music/music.h
+@@ -0,0 +1,38 @@
++#pragma once
++#include <array>
++#include <cstdint>
++#include <string>
++#include <vector>
++
++namespace music {
++constexpr char Profile[] = "pcm16le_16000_mono_v1";
++using Frame = std::array<uint8_t, 640>;
++struct Command {
++    std::string op, request, playback, track, title, artist;
++    int duration = 0, start = 0;
++    bool operator==(const Command&) const = default;
++};
++struct Response {
++    std::string json;
++    bool error = false;
++};
++Response Execute(const Command&);
++void Interrupt();
++void Stop();
++bool Active();
++// Called only by AudioOutputTask. A ticket expires on every cancellation.
++uint32_t Prepare(std::vector<int16_t>& pcm, int rate, int channels, bool drained);
++bool Current(uint32_t ticket);
++void Complete(uint32_t ticket);
++struct Source {
++    uint32_t ticket;
++    std::string playback;
++    int start, duration;
++};
++bool Push(uint32_t ticket, const Frame&);
++struct Result {
++    const char* error = nullptr;
++    int retry_after = 0;
++};
++Result Read(const Source&);
++}  // namespace music
+--- /dev/null
++++ b/main/music/music_tools.cc
+@@ -0,0 +1,56 @@
++#include "music_tools.h"
++#include <cstring>
++#include "application.h"
++#include "mcp_server.h"
++#include "music.h"
++
++namespace music {
++namespace {
++ToolResult Invoke(const std::string& op, const PropertyList& p) {
++    Command c{op};
++    if (op != "status") {
++        c.request = p["request_id"].value<std::string>();
++        c.playback = p["playback_id"].value<std::string>();
++    }
++    if (op == "play") {
++        c.track = p["track_id"].value<std::string>();
++        c.title = p["title"].value<std::string>();
++        c.artist = p["artist"].value<std::string>();
++        c.duration = p["duration_ms"].value<int>();
++        c.start = p["start_ms"].value<int>();
++    }
++    auto state = Application::GetInstance().GetDeviceState();
++    if ((op == "play" || op == "resume") &&
++        (state == kDeviceStateUpgrading || state == kDeviceStateWifiConfiguring ||
++         state == kDeviceStateAudioTesting))
++        return std::unexpected(R"({"ok":false,"code":"BUSY","retryable":true})");
++    auto result = Execute(c);
++    if (result.error)
++        return std::unexpected(result.json);
++    return ReturnValue(result.json);
++}
++}  // namespace
++
++void Register(McpServer& server) {
++    for (std::string op : {"play", "pause", "resume", "stop", "status"}) {
++        PropertyList p;
++        if (op != "status") {
++            p.AddProperty(Property("request_id", kPropertyTypeString));
++            p.AddProperty(Property("playback_id", kPropertyTypeString));
++        }
++        if (op == "play") {
++            p.AddProperty(Property("track_id", kPropertyTypeString));
++            p.AddProperty(Property("title", kPropertyTypeString));
++            p.AddProperty(Property("artist", kPropertyTypeString, std::string{}));
++            p.AddProperty(Property("duration_ms", kPropertyTypeInteger, 20, 3600000));
++            p.AddProperty(Property("profile", kPropertyTypeString));
++            p.AddProperty(Property("start_ms", kPropertyTypeInteger, 0, 0, 3599980));
++        }
++        server.AddTool("self.music." + op,
++                       op == "play"
++                           ? "Play authorized pcm16le_16000_mono_v1. Times in 20 ms steps. No URLs."
++                           : "Music v1: " + op,
++                       p, [op](const PropertyList& args) { return Invoke(op, args); });
++    }
++}
++}  // namespace music
+--- /dev/null
++++ b/main/music/music_tools.h
+@@ -0,0 +1,8 @@
++#pragma once
++#include <cJSON.h>
++#include <string_view>
++class McpServer;
++namespace music {
++void Register(McpServer&);
++bool Valid(std::string_view name, const cJSON* args);
++}  // namespace music
+--- /dev/null
++++ b/main/music/stream.h
+@@ -0,0 +1,73 @@
++#pragma once
++#include <charconv>
++#include <string_view>
++#include "music.h"
++
++namespace music {
++struct Headers {
++    int start, length;
++    unsigned seen = 0;
++    int retry = 0;
++    bool bad = false;
++
++    void Check(unsigned bit, bool valid) {
++        if ((seen & bit) || !valid)
++            bad = true;
++        seen |= bit;
++    }
++    void Add(std::string_view name, std::string_view value) {
++        if (name == "content-type")
++            Check(1, value == "application/octet-stream");
++        if (name == "x-audio-profile")
++            Check(2, value == Profile);
++        if (name == "x-start-ms")
++            Check(4, value == std::to_string(start));
++        if (name == "content-length")
++            Check(8, value == std::to_string(length));
++        if (name == "transfer-encoding" || name == "content-encoding")
++            bad = true;
++        if (name == "retry-after") {
++            auto end = value.data() + value.size();
++            auto r = std::from_chars(value.data(), end, retry);
++            if (r.ec != std::errc{} || r.ptr != end || retry < 0)
++                retry = 60;
++        }
++    }
++    Result Validate(int status, int64_t size) const {
++        if (status == 401 || status == 403)
++            return {"DENIED"};
++        if (status == 410)
++            return {"EXPIRED"};
++        if (status == 404)
++            return {"NOT_FOUND"};
++        if (status == 416)
++            return {"BAD_POSITION"};
++        if (status == 429 || (status >= 500 && status < 600))
++            return {"NETWORK", retry};
++        if (status <= 0)
++            return {"NETWORK"};
++        if (status != 200 || bad || seen != 15 || size != length)
++            return {"BAD_STREAM"};
++        return {};
++    }
++};
++
++template <class Reader>
++Result Receive(const Source& source, Reader read) {
++    Frame frame;
++    for (int ms = source.start; ms < source.duration; ms += 20) {
++        int used = 0;
++        while (used < 640) {
++            if (!Current(source.ticket))
++                return {};
++            int n = read(frame.data() + used, 640 - used);
++            if (n <= 0)
++                return {"NETWORK"};
++            used += n;
++        }
++        if (!Push(source.ticket, frame))
++            return {};
++    }
++    return {};
++}
++}  // namespace music
+--- /dev/null
++++ b/main/music/validation.cc
+@@ -0,0 +1,85 @@
++#include "music.h"
++#include "music_tools.h"
++namespace music {
++namespace {
++bool Text(std::string_view s, size_t max) {
++    if (s.size() > max)
++        return false;
++    for (size_t i = 0; i < s.size();) {
++        unsigned char b = s[i++];
++        if (b < 32 || b == 127)
++            return false;
++        if (b < 128)
++            continue;
++        if (b < 194 || b > 244)
++            return false;
++        int n = b < 224 ? 1 : b < 240 ? 2 : 3;
++        if (i + n > s.size())
++            return false;
++        unsigned char next = s[i];
++        if ((b == 194 && next < 160) || (b == 224 && next < 160) || (b == 237 && next >= 160) ||
++            (b == 240 && next < 144) || (b == 244 && next >= 144))
++            return false;
++        while (n--)
++            if ((s[i++] & 192) != 128)
++                return false;
++    }
++    return true;
++}
++
++}  // namespace
++bool Valid(std::string_view name, const cJSON* args) {
++    if (!cJSON_IsObject(args))
++        return false;
++    if (name == "self.music.status")
++        return !args->child;
++    bool play = name == "self.music.play";
++    int duration = 0, start = 0;
++    unsigned fields = 0;
++    for (auto item = args->child; item; item = item->next) {
++        if (++fields > 8 || !item->string)
++            return false;
++        std::string_view key = item->string;
++        if (cJSON_GetObjectItemCaseSensitive(args, item->string) != item)
++            return false;
++        bool id = key == "request_id" || key == "playback_id" || (play && key == "track_id");
++        if (!play && !id)
++            return false;
++        if (key == "duration_ms" || key == "start_ms") {
++            if (!cJSON_IsNumber(item) || item->valuedouble != item->valueint ||
++                item->valueint < 0 || item->valueint > 3600000 || item->valueint % 20)
++                return false;
++            (key == "duration_ms" ? duration : start) = item->valueint;
++            continue;
++        }
++        if (!cJSON_IsString(item))
++            return false;
++        std::string_view v = item->valuestring;
++        if (id) {
++            if (v.empty() || v.size() > 64 ||
++                v.find_first_not_of(
++                    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") != v.npos)
++                return false;
++        } else if (key == "title") {
++            if (v.empty() || !Text(v, 128))
++                return false;
++        } else if (key == "artist") {
++            if (!Text(v, 96))
++                return false;
++        } else if (key == "profile") {
++            if (v != Profile)
++                return false;
++        } else
++            return false;
++    }
++    for (auto field : {"request_id", "playback_id"})
++        if (!cJSON_GetObjectItemCaseSensitive(args, field))
++            return false;
++    if (play)
++        for (auto field : {"title", "track_id", "duration_ms", "profile"})
++            if (!cJSON_GetObjectItemCaseSensitive(args, field))
++                return false;
++    return !play || start < duration;
++}
++
++}  // namespace music
+--- /dev/null
++++ b/tests/music_test.cc
+@@ -0,0 +1,171 @@
++#include <atomic>
++#include <cassert>
++#include <cstdio>
++#include <cstring>
++#include <thread>
++#include "music_tools.h"
++#include "stream.h"
++using namespace music;
++using namespace std::chrono_literals;
++std::atomic<int> readers{}, calls{};
++Result music::Read(const Source& s) {
++    ++readers;
++    ++calls;
++    struct Scope {
++        ~Scope() { --readers; }
++    } scope;
++    if (s.playback == "offline")
++        return {"NETWORK", 20};
++    if (s.playback == "missing")
++        return {"NOT_FOUND"};
++    int offset = 0;
++    return Receive(s, [&](uint8_t* p, int n) {
++        if (s.playback == "broken" && offset > 350)
++            return 0;
++        n = std::min(n, 17);
++        for (int i = 0; i < n; ++i)
++            p[i] = ((offset++ / 2) % 2) ? 0xff : 0;
++        return n;
++    });
++}
++std::string status() { return Execute({"status"}).json; }
++void check(std::string term) { assert(status().find(term) != std::string::npos); }
++std::vector<int16_t> pcm;
++unsigned next(int rate = 24000) {
++    for (int i = 0; i < 2000; ++i) {
++        if (auto t = Prepare(pcm, rate, 1, true))
++            return t;
++        std::this_thread::sleep_for(1ms);
++    }
++    assert(false);
++    return 0;
++}
++void wait_idle() {
++    for (int i = 0; Active() && i < 2000; ++i)
++        std::this_thread::sleep_for(1ms);
++    assert(!Active() && readers == 0);
++}
++int main() {
++    auto valid = [](const char* raw) {
++        auto obj = cJSON_Parse(raw);
++        bool ok = Valid("self.music.play", obj);
++        cJSON_Delete(obj);
++        return ok;
++    };
++    std::string base =
++        R"({"request_id":"r","playback_id":"p","track_id":"t","title":"tone","profile":"pcm16le_16000_mono_v1","duration_ms":40)";
++    assert(valid((base + "}").c_str()));
++    for (auto extra :
++         {R"(,"url":"https://example.invalid")", R"(,"title":"dup")", R"(,"start_ms":20.1)",
++          R"(,"start_ms":40)", R"(,"start_ms":"0")", R"(,"artist":"\n")"})
++        assert(!valid((base + extra + "}").c_str()));
++    for (auto field : {"tone", "pcm16le_16000_mono_v1", "p"}) {
++        auto copy = base;
++        copy.replace(copy.find("\"" + std::string(field) + "\"") + 1, strlen(field),
++                     field == std::string("tone") ? "" : "../");
++        assert(!valid((copy + "}").c_str()));
++    }
++    Headers h{0, 640};
++    h.Add("content-length", "640");
++    h.Add("content-type", "application/octet-stream");
++    h.Add("x-start-ms", "0");
++    h.Add("x-audio-profile", Profile);
++    assert(!h.Validate(200, 640).error && h.Validate(302, 640).error);
++    assert(h.Validate(200, 639).error);
++    assert(std::string(h.Validate(403, 0).error) == "DENIED");
++    assert(std::string(h.Validate(410, 0).error) == "EXPIRED");
++    auto compressed = h;
++    compressed.Add("content-encoding", "gzip");
++    assert(compressed.Validate(200, 640).error);
++    auto chunked = h;
++    chunked.Add("transfer-encoding", "chunked");
++    assert(chunked.Validate(200, 640).error);
++    h.Add("content-length", "640");
++    assert(h.Validate(200, 640).error);
++    Command play{"play", "r", "local", "t", "tone", "", 1200};
++    check("stopped");
++    assert(!Execute(play).error);
++    assert(!Prepare(pcm, 24000, 1, false));
++    check("pending");
++    auto t = next();
++    assert(pcm.size() == 480 && pcm.back() == -1);
++    Complete(t);
++    check("playing");
++    Interrupt();
++    check("interrupted");
++    assert(!Execute(play).error);
++    check("interrupted");
++    assert(Execute({"pause", "r", "local"}).error);
++    assert(Execute({"pause", "q", "wrong"}).error);
++    assert(!Execute({"resume", "rr", "local"}).error);
++    t = next(16000);
++    assert(pcm.size() == 320 && pcm[1] == -1);
++    assert(!Execute({"pause", "rp", "local"}).error);
++    Complete(t);
++    check("paused");
++    check("\"position_ms\":20");
++    assert(!Execute({"stop", "rs", "local"}).error);
++    assert(!Execute({"stop", "rs", "local"}).error);
++    wait_idle();
++    for (int i = 0; i < 100; i++) {
++        play.request = "p" + std::to_string(i);
++        Execute(play);
++        auto ticket = next();
++        assert(!Execute({"stop", "s" + std::to_string(i), "local"}).error);
++        Complete(ticket);
++        check("stopped");
++        wait_idle();
++    }
++    play.request = "replace";
++    Execute(play);
++    auto old = next();
++    play.request = "replacement";
++    play.start = 1180;
++    Execute(play);
++    Complete(old);
++    check("pending");
++    check("\"position_ms\":1180");
++    Complete(next());
++    check("ended");
++    wait_idle();
++    play.start = 0;
++    play.request = "unsupported";
++    Execute(play);
++    assert(!Prepare(pcm, 22050, 1, true));
++    check("BAD_STREAM");
++    wait_idle();
++    play.duration = 40;
++    play.request = "short";
++    Execute(play);
++    Complete(next());
++    Complete(next());
++    wait_idle();
++    check("ended");
++    for (auto id : {"offline", "missing"}) {
++        play.request = play.playback = id;
++        Execute(play);
++        Prepare(pcm, 16000, 1, true);
++        wait_idle();
++        check(id == std::string("offline") ? "NETWORK" : "NOT_FOUND");
++    }
++    play.request = play.playback = "broken";
++    Execute(play);
++    int before = calls;
++    Prepare(pcm, 16000, 1, true);
++    std::this_thread::sleep_for(10ms);
++    Stop();
++    wait_idle();
++    assert(calls == before + 1);
++    play.request = "retry";
++    before = calls;
++    Execute(play);
++    Prepare(pcm, 16000, 1, true);
++    for (int i = 0; i < 1000 && Active(); ++i)
++        std::this_thread::sleep_for(10ms);
++    wait_idle();
++    check("NETWORK");
++    assert(calls == before + 4);
++    puts(
++        "PASS MCP validation, retry budget, headers, PCM fragments, priority, pause/resume, dedup, "
++        "100 stops, EOF, errors, cancel");
++}
+--- /dev/null
++++ b/tests/test_tone.py
+@@ -0,0 +1,71 @@
++"""Local mTLS smoke test. Generates disposable identities in a temporary directory."""
++import http.client
++import os
++from pathlib import Path
++import ssl
++import subprocess
++import tempfile
++import threading
++from tone_server import Tone, FRAME, http
++
++
++def check():
++    with tempfile.TemporaryDirectory() as work:
++        def identity(name):
++            key = str(Path(work, name + ".key"))
++            cert = str(Path(work, name + ".crt"))
++            subprocess.run([os.environ.get("OPENSSL", "openssl"), "req", "-x509",
++                            "-newkey", "rsa:2048", "-nodes", "-days", "1",
++                            "-subj", "/CN=" + name, "-addext", "subjectAltName=DNS:" + name,
++                            "-keyout", key, "-out", cert], check=True, stderr=subprocess.PIPE)
++            return cert, key
++
++        server_cert = identity("localhost")
++        client_cert = identity("test-device")
++        tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++        tls.load_cert_chain(*server_cert)
++        tls.load_verify_locations(client_cert[0])
++        tls.verify_mode = ssl.CERT_REQUIRED
++        ctx = ssl.create_default_context(cafile=server_cert[0])
++        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Tone) as server:
++            server.socket = tls.wrap_socket(server.socket, server_side=True)
++            thread = threading.Thread(target=server.serve_forever)
++            thread.start()
++            def request(playback, start):
++                c = http.client.HTTPSConnection("localhost", server.server_port,
++                                                context=ctx, timeout=3)
++                try:
++                    c.request("GET", f"/v1/playbacks/{playback}/audio?start_ms={start}")
++                    r = c.getresponse()
++                    return r.status, r.headers, r.read()
++                finally:
++                    c.close()
++            try:
++                try:
++                    request("tone", 0)
++                    raise AssertionError("Anonymous client accepted")
++                except (ssl.SSLError, ConnectionError):
++                    pass
++                ctx.load_cert_chain(*client_cert)
++                for start in (0, 4580, 9980):
++                    status, headers, data = request("tone", start)
++                    assert status == 200 and headers["X-Start-Ms"] == str(start)
++                    assert headers["X-Audio-Profile"] == "pcm16le_16000_mono_v1"
++                    assert data == FRAME * ((10000-start)//20)
++                assert request("missing", 0)[0] == 404
++                assert request("gone", 0)[0] == 410
++                assert request("tone", 1)[0] == 416
++                assert request("bad", 0)[1]["X-Audio-Profile"] == "invalid"
++                try:
++                    request("cut", 0)
++                    raise AssertionError("Truncation missed")
++                except http.client.IncompleteRead as e:
++                    assert len(e.partial) == 319
++            finally:
++                server.shutdown()
++                thread.join()
++        print("PASS loopback mTLS, unauthenticated rejection, tone, offsets, errors, early EOF")
++
++
++if __name__ == "__main__":
++    check()
+--- /dev/null
++++ b/tests/tone_server.py
+@@ -0,0 +1,54 @@
++"""Isolated bench only. Use a dedicated CA for one test device."""
++import argparse
++import http.server
++import math
++import re
++import ssl
++import struct
++
++DURATION = 10000
++FRAME = b"".join(struct.pack("<h", round(1500 * math.sin(2*math.pi*500*i/16000)))
++                 for i in range(320))
++
++
++class Tone(http.server.BaseHTTPRequestHandler):
++    def log_message(self, *args):
++        pass
++
++    def do_GET(self):
++        match = re.fullmatch(r"/v1/playbacks/(tone|cut|bad|gone)/audio\?start_ms=([0-9]{1,7})", self.path)
++        if not match:
++            return self.send_error(404)
++        name, ms = match[1], int(match[2])
++        if ms % 20 or ms >= DURATION:
++            return self.send_error(416)
++        if name == "gone":
++            return self.send_error(410)
++        self.send_response(200)
++        self.send_header("Content-Type", "application/octet-stream")
++        self.send_header("X-Audio-Profile", "invalid" if name == "bad" else "pcm16le_16000_mono_v1")
++        self.send_header("X-Start-Ms", str(ms))
++        self.send_header("Content-Length", str((DURATION-ms)*32))
++        self.end_headers()
++        try:
++            if name == "cut":
++                self.wfile.write(FRAME[:319])
++                return
++            for _ in range(ms, DURATION, 20):
++                self.wfile.write(FRAME)
++        except (BrokenPipeError, ConnectionResetError, ssl.SSLError):
++            pass
++
++
++if __name__ == "__main__":
++    p = argparse.ArgumentParser()
++    for option in ("bind", "cert", "key", "client-ca"):
++        p.add_argument("--" + option, required=True)
++    args = p.parse_args()
++    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
++    ctx.load_cert_chain(args.cert, args.key)
++    ctx.load_verify_locations(args.client_ca)
++    ctx.verify_mode = ssl.CERT_REQUIRED
++    with http.server.ThreadingHTTPServer((args.bind, 443), Tone) as server:
++        server.socket = ctx.wrap_socket(server.socket, server_side=True)
++        server.serve_forever()
+--- /dev/null
++++ b/sdkconfig.music
+@@ -0,0 +1,7 @@
++CONFIG_BOARD_TYPE_BREAD_COMPACT_WIFI=y
++CONFIG_BREAD_HEADLESS=y
++CONFIG_MUSIC_PLAYER=y
++CONFIG_MUSIC_HOST="music.local"
++CONFIG_USE_AFE_WAKE_WORD=y
++CONFIG_SR_WN_WN9_NIHAOXIAOZHI_TTS=y
++CONFIG_SEND_WAKE_WORD_DATA=y

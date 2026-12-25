@@ -1,0 +1,13 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:654:1:render_frame_rect	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:765:13:f_gif_read	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:41:1:read_num	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:296:1:get_key	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:776:12:f_gif_seek	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:53:16:gif_open	96	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:165:1:discard_sub_blocks	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:49:9:gd_open_gif_file	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:51:9:gd_open_gif_data	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:719:1:gd_get_frame	112	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:746:1:gd_render_frame	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:752:1:gd_rewind	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/gifdec.c:759:1:gd_close_gif	32	static

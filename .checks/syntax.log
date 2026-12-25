@@ -1,0 +1,14 @@
+audio_service.cc
+mqtt_protocol.cc
+websocket_protocol.cc
+mcp_server.cc
+application.cc
+compact_wifi_board.cc
+music.cc
+media_reader.cc
+[KC:\Users\user\Documents\ChatGPT\xiaozhi\xiaozhi-esp32-main\main\music\media_reader.cc:2:10:[K [Kfatal error: [Kesp_http_client.h: No such file or directory
+    2 | #include [K<esp_http_client.h>[K
+      |          [K^~~~~~~~~~~~~~~~~~~[K
+compilation terminated.
+music_tools.cc
+validation.cc

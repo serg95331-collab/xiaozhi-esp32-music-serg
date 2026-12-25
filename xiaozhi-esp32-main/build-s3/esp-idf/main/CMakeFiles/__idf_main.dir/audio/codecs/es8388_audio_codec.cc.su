@@ -1,0 +1,11 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/audio_codec.h:43:18:virtual bool AudioCodec::IsOutputDrained() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:73:1:Es8388AudioCodec::~Es8388AudioCodec()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:73:1:virtual Es8388AudioCodec::~Es8388AudioCodec()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:224:5:virtual int Es8388AudioCodec::Write(const int16_t*, int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:217:5:virtual int Es8388AudioCodec::Read(int16_t*, int)	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_mutex.h:113:5:void std::mutex::lock()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:85:6:void Es8388AudioCodec::CreateDuplexChannels(gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t)	160	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:7:1:Es8388AudioCodec::Es8388AudioCodec(void*, i2c_port_t, int, int, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t, uint8_t, bool)	144	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:139:6:virtual void Es8388AudioCodec::SetOutputVolume(int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:144:6:virtual void Es8388AudioCodec::EnableInput(bool)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/es8388_audio_codec.cc:173:6:virtual void Es8388AudioCodec::EnableOutput(bool)	48	static

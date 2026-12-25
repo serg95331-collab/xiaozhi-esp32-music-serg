@@ -1,0 +1,20 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:197:16:static bool GpioLed::FadeCallback(const ledc_cb_param_t*, void*)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:91:1:GpioLed::~GpioLed()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:91:1:virtual GpioLed::~GpioLed()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_mutex.h:113:5:void std::mutex::lock()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:36:1:GpioLed::GpioLed(gpio_num_t, int, ledc_timer_t, ledc_channel_t)	112	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:28:1:GpioLed::GpioLed(gpio_num_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:32:1:GpioLed::GpioLed(gpio_num_t, int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:100:6:void GpioLed::SetBrightness(uint8_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:108:6:void GpioLed::TurnOn()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:120:6:void GpioLed::TurnOff()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:144:6:void GpioLed::StartBlinkTask(int, int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:136:6:void GpioLed::Blink(int, int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:132:6:void GpioLed::BlinkOnce()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:140:6:void GpioLed::StartContinuousBlink(int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:158:6:void GpioLed::OnBlinkTimer()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:74:21:static constexpr void GpioLed::GpioLed(gpio_num_t, int, ledc_timer_t, ledc_channel_t)::<lambda(void*)>::_FUN(void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:173:6:void GpioLed::StartFadeTask()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:207:6:virtual void GpioLed::OnStateChanged()	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:188:6:void GpioLed::OnFadeEnd()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/gpio_led.cc:257:6:static void GpioLed::EventTask(void*)	32	static

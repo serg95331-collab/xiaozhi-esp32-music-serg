@@ -1,0 +1,6 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/i2c_device.cc:9:1:I2cDevice::I2cDevice(i2c_master_bus_handle_t, uint8_t)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/i2c_device.cc:25:6:void I2cDevice::WriteReg(uint8_t, uint8_t)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/i2c_device.cc:30:6:void I2cDevice::WriteRegs(uint8_t, const uint8_t*, size_t)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/i2c_device.cc:41:9:uint8_t I2cDevice::ReadReg(uint8_t)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/i2c_device.cc:47:6:void I2cDevice::ReadRegs(uint8_t, uint8_t*, size_t)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/boards/common/i2c_device.cc:51:11:esp_err_t I2cDevice::ResetBus(const char*)	32	static

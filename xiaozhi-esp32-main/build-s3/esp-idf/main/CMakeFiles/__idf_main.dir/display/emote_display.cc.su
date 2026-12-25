@@ -1,0 +1,36 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:53:18:virtual void Display::RemoveChatMessage(const char*, const char*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:56:20:virtual Theme* Display::GetTheme()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:59:18:virtual bool Display::AddTextGlyphs(const std::vector<TextGlyph>&, uint8_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:60:18:virtual void Display::ClearTextGlyphs()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:61:18:virtual void Display::SetEmojiCollection(std::shared_ptr<EmojiCollection>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:62:18:virtual void Display::SetupUI()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:63:18:virtual bool Display::IsMonochrome() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:64:18:virtual bool Display::SupportsGuiOperations() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:65:18:virtual void Display::SetHideSubtitle(bool)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:84:18:virtual bool Display::SetTextFont(std::shared_ptr<LvglFont>)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/display.h:88:18:virtual bool Display::SnapshotToJpeg(std::string&, int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:245:6:virtual void emote::EmoteDisplay::UpdateStatusBar(bool)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:304:6:virtual bool emote::EmoteDisplay::Lock(int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:309:6:virtual void emote::EmoteDisplay::Unlock()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:51:13:bool emote::OnFlushIoReady(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_data_t*, void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:252:6:virtual void emote::EmoteDisplay::SetPowerSaveMode(bool)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:302:6:virtual void emote::EmoteDisplay::SetTheme(Theme*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:70:13:void emote::OnFlushCallback(int, int, int, int, const void*, emote_handle_t)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:178:1:emote::EmoteDisplay::~EmoteDisplay()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:178:1:virtual emote::EmoteDisplay::~EmoteDisplay()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:185:6:virtual bool emote::EmoteDisplay::SetEmotion(const char*)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:219:6:virtual void emote::EmoteDisplay::SetStatus(const char*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:238:6:virtual void emote::EmoteDisplay::ShowNotification(const char*, int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:202:6:virtual void emote::EmoteDisplay::SetChatMessage(const char*, const char*)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:265:6:virtual bool emote::EmoteDisplay::MountAssets(const char*)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:283:6:virtual void emote::EmoteDisplay::UnmountAssets()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:289:6:virtual bool emote::EmoteDisplay::GetAssetData(const std::string&, const uint8_t*&, size_t&)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:296:6:virtual void emote::EmoteDisplay::LoadAssets()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:321:6:virtual bool emote::EmoteDisplay::InsertAnimDialog(const char*, uint32_t)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:259:6:virtual void emote::EmoteDisplay::SetPreviewImage(const void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:103:10:uint32_t emote::GetFlushCount()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:107:9:int64_t emote::GetMicrosecondsSinceLastFlush()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:167:1:emote::EmoteDisplay::EmoteDisplay(esp_lcd_panel_handle_t, esp_lcd_panel_io_handle_t, int, int)	80	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:311:6:bool emote::EmoteDisplay::StopAnimDialog()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:329:6:void emote::EmoteDisplay::RefreshAll()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/emote_display.cc:336:1:cc)	32	static

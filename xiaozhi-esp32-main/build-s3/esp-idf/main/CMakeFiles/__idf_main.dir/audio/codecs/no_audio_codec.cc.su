@@ -1,0 +1,27 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:10:1:NoAudioCodec::~NoAudioCodec()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.h:41:7:NoAudioCodecDuplex::~NoAudioCodecDuplex()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.h:46:7:NoAudioCodecSimplex::~NoAudioCodecSimplex()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.h:52:7:NoAudioCodecSimplexPdm::~NoAudioCodecSimplexPdm()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:10:1:virtual NoAudioCodec::~NoAudioCodec()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.h:41:7:virtual NoAudioCodecDuplex::~NoAudioCodecDuplex()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.h:46:7:virtual NoAudioCodecSimplex::~NoAudioCodecSimplex()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.h:52:7:virtual NoAudioCodecSimplexPdm::~NoAudioCodecSimplexPdm()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:420:5:virtual int NoAudioCodecSimplexPdm::Read(int16_t*, int)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:252:6:virtual bool NoAudioCodec::IsOutputDrained() const	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_mutex.h:113:5:void std::mutex::lock()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.h:11:7:NoAudioCodec::NoAudioCodec()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:221:16:void NoAudioCodec::OnTxBufferSent()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:232:16:static bool NoAudioCodec::TxSentCallback(i2s_chan_handle_t, i2s_event_data_t*, void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:237:6:void NoAudioCodec::InitTxDmaTracking(const i2s_chan_config_t&)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:19:1:NoAudioCodecDuplex::NoAudioCodecDuplex(int, int, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t)	160	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:80:1:NoAudioCodecSimplex::NoAudioCodecSimplex(int, int, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t)	144	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:150:1:NoAudioCodecSimplex::NoAudioCodecSimplex(int, int, gpio_num_t, gpio_num_t, gpio_num_t, i2s_std_slot_mask_t, gpio_num_t, gpio_num_t, gpio_num_t, i2s_std_slot_mask_t)	144	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:244:6:void NoAudioCodec::RecordTxWrite()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:342:1:NoAudioCodecSimplexPdm::NoAudioCodecSimplexPdm(int, int, gpio_num_t, gpio_num_t, gpio_num_t, i2s_std_slot_mask_t, gpio_num_t, gpio_num_t)	256	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:337:1:NoAudioCodecSimplexPdm::NoAudioCodecSimplexPdm(int, int, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t, gpio_num_t)	48	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/stl_vector.h:586:7:constexpr std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = long int; _Alloc = std::allocator<long int>]	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/stl_vector.h:373:7:constexpr std::_Vector_base<_Tp, _Alloc>::~_Vector_base() [with _Tp = long int; _Alloc = std::allocator<long int>]	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:265:5:virtual int NoAudioCodec::Write(const int16_t*, int)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:289:5:virtual int NoAudioCodec::Read(int16_t*, int)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:306:6:virtual void NoAudioCodec::EnableInput(bool)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/codecs/no_audio_codec.cc:319:6:virtual void NoAudioCodec::EnableOutput(bool)	32	static

@@ -1,0 +1,14 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:45:1:SingleLed::~SingleLed()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:45:1:virtual SingleLed::~SingleLed()	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_mutex.h:113:5:void std::mutex::lock()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:14:1:SingleLed::SingleLed(gpio_num_t)	96	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:55:6:void SingleLed::SetColor(uint8_t, uint8_t, uint8_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:61:6:void SingleLed::TurnOn()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:72:6:void SingleLed::TurnOff()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:94:6:void SingleLed::StartBlinkTask(int, int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:86:6:void SingleLed::Blink(int, int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:82:6:void SingleLed::BlinkOnce()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:90:6:void SingleLed::StartContinuousBlink(int)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:123:6:virtual void SingleLed::OnStateChanged()	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:107:6:void SingleLed::OnBlinkTimer()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/led/single_led.cc:33:21:static constexpr void SingleLed::SingleLed(gpio_num_t)::<lambda(void*)>::_FUN(void*)	32	static

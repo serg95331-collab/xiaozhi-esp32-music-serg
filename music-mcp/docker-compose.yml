@@ -1,0 +1,17 @@
+services:
+  music:
+    build: .
+    env_file: .env
+    environment:
+      MEDIA_HOST: "0.0.0.0"
+      MEDIA_PORT: "8443"
+    ports:
+      - "443:8443"
+    volumes:
+      - ./library:/app/library:ro
+      - ./secrets:/app/secrets:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    init: true

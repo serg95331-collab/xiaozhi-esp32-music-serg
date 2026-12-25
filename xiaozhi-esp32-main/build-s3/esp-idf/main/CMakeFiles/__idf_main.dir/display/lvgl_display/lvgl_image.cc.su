@@ -1,0 +1,15 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.h:9:18:virtual bool LvglImage::IsGif() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.h:16:33:virtual const lv_img_dsc_t* LvglRawImage::image_dsc() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.h:27:33:virtual const lv_img_dsc_t* LvglCBinImage::image_dsc() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.h:39:33:virtual const lv_img_dsc_t* LvglAllocatedImage::image_dsc() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:20:6:virtual bool LvglRawImage::IsGif() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.h:13:7:constexpr LvglRawImage::~LvglRawImage()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:29:1:LvglCBinImage::~LvglCBinImage()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:29:1:virtual LvglCBinImage::~LvglCBinImage()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.h:13:7:virtual constexpr LvglRawImage::~LvglRawImage()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:60:1:LvglAllocatedImage::~LvglAllocatedImage()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:60:1:virtual LvglAllocatedImage::~LvglAllocatedImage()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:10:1:LvglRawImage::LvglRawImage(void*, size_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:25:1:LvglCBinImage::LvglCBinImage(void*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:35:1:LvglAllocatedImage::LvglAllocatedImage(void*, size_t)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_image.cc:47:1:LvglAllocatedImage::LvglAllocatedImage(void*, size_t, int, int, int, int)	32	static

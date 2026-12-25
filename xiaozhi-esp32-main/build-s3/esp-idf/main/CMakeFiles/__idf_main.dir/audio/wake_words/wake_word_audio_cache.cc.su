@@ -1,0 +1,7 @@
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_mutex.h:113:5:void std::mutex::lock()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/wake_words/wake_word_audio_cache.cc:11:1:WakeWordAudioCache::~WakeWordAudioCache()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/wake_words/wake_word_audio_cache.cc:17:6:bool WakeWordAudioCache::Initialize(size_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/wake_words/wake_word_audio_cache.cc:40:6:void WakeWordAudioCache::Store(const int16_t*, size_t)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/wake_words/wake_word_audio_cache.cc:68:8:size_t WakeWordAudioCache::Read(size_t, int16_t*, size_t) const	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/wake_words/wake_word_audio_cache.cc:89:8:size_t WakeWordAudioCache::Size() const	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/audio/wake_words/wake_word_audio_cache.cc:94:6:void WakeWordAudioCache::Clear()	48	static

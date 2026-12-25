@@ -1,0 +1,8 @@
+*
+!requirements.txt
+!providers/
+!providers/*.py
+!server.py
+!rpc.py
+!media.py
+!service.py

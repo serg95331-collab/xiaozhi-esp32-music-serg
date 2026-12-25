@@ -1,0 +1,21 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:47:21:virtual const lv_img_dsc_t* LvglGif::image_dsc() const	32	static
+C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/bits/std_function.h:243:5:std::_Function_base::~_Function_base()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:7:1:LvglGif::LvglGif(const lv_img_dsc_t*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:82:6:void LvglGif::Pause()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:90:6:void LvglGif::Resume()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:103:6:void LvglGif::Stop()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:122:6:bool LvglGif::IsPlaying() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:126:6:bool LvglGif::IsLoaded() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:130:9:int32_t LvglGif::GetLoopCount() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:137:6:void LvglGif::SetLoopCount(int32_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:145:10:uint32_t LvglGif::GetLoopDelay() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:149:6:void LvglGif::SetLoopDelay(uint32_t)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:154:10:uint16_t LvglGif::width() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:161:10:uint16_t LvglGif::height() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:168:6:void LvglGif::SetFrameCallback(std::function<void()>)	64	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:172:6:void LvglGif::NextFrame()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:55:6:void LvglGif::Start()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:62:34:static constexpr void LvglGif::Start()::<lambda(lv_timer_t*)>::_FUN(lv_timer_t*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:234:6:void LvglGif::Cleanup()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:42:1:LvglGif::~LvglGif()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/gif/lvgl_gif.cc:42:1:virtual LvglGif::~LvglGif()	32	static

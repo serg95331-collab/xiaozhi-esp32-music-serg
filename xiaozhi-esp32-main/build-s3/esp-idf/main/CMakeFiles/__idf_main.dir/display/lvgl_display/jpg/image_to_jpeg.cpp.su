@@ -1,0 +1,3 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/jpg/image_to_jpeg.cpp:358:13:bool encode_with_esp_new_jpeg(const uint8_t*, size_t, uint16_t, uint16_t, v4l2_pix_fmt_t, uint8_t, uint8_t**, size_t*, jpg_out_cb, void*)	128	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/jpg/image_to_jpeg.cpp:433:6:bool image_to_jpeg(uint8_t*, size_t, uint16_t, uint16_t, v4l2_pix_fmt_t, uint8_t, uint8_t**, size_t*)	48	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/jpg/image_to_jpeg.cpp:457:6:bool image_to_jpeg_cb(uint8_t*, size_t, uint16_t, uint16_t, v4l2_pix_fmt_t, uint8_t, jpg_out_cb, void*)	48	static

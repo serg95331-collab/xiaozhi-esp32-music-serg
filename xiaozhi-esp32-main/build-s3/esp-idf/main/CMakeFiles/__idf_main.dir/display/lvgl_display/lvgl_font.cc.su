@@ -1,0 +1,5 @@
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_font.h:27:30:virtual const lv_font_t* LvglCBinFont::font() const	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_font.h:34:18:virtual void LvglCBinFont::SetFallback(const lv_font_t*)	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_font.cc:9:1:LvglCBinFont::~LvglCBinFont()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_font.cc:9:1:virtual LvglCBinFont::~LvglCBinFont()	32	static
+C:/Users/user/Documents/ChatGPT/xiaozhi/xiaozhi-esp32-main/main/display/lvgl_display/lvgl_font.cc:5:1:LvglCBinFont::LvglCBinFont(void*)	32	static
