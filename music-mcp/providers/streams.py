@@ -2,6 +2,9 @@
 
 import asyncio
 import json
+import logging
+import re
+import time
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,12 +15,15 @@ from aiohttp import web
 
 from providers import Track, compact, normalize, score
 
+logger = logging.getLogger("media")
+
 
 @dataclass(frozen=True)
 class Stream:
     track: Track
     url: str
     fmt: str
+    station: str = "-"
 
 
 class Streams:
@@ -84,7 +90,13 @@ class Streams:
                 for alias in {compact(a) for a in row.get("aliases", [])} - {""}:
                     self.station_aliases.setdefault(alias, []).append(track)
             if row["authorized"]:
-                self.records[track.id] = Stream(track, url, fmt)
+                key = row.get("key")
+                station = (
+                    key
+                    if isinstance(key, str) and re.fullmatch(r"ST[0-9]{3}", key)
+                    else "-"
+                )
+                self.records[track.id] = Stream(track, url, fmt, station)
 
     def stations(self, query):
         """Return None for ordinary music searches, [] for unknown station names."""
@@ -115,6 +127,7 @@ class Streams:
 async def decode(stream, start):
     import imageio_ffmpeg
 
+    began = time.monotonic()
     timeout = aiohttp.ClientTimeout(total=None, connect=4, sock_read=4)
     async with (
         aiohttp.ClientSession(
@@ -124,6 +137,12 @@ async def decode(stream, start):
             stream.url, allow_redirects=False, headers={"Accept-Encoding": "identity"}
         ) as upstream,
     ):
+        logger.info(
+            "Stream %s upstream HTTP %d after %.2fs",
+            stream.station,
+            upstream.status,
+            time.monotonic() - began,
+        )
         if upstream.status in (401, 403):
             raise web.HTTPForbidden()
         if upstream.status == 404:
@@ -166,6 +185,11 @@ async def decode(stream, start):
                 async for chunk in upstream.content.iter_chunked(16384):
                     proc.stdin.write(chunk)
                     await proc.stdin.drain()
+            except (aiohttp.ClientError, OSError) as exc:
+                logger.info(
+                    "Stream %s input stopped: %s", stream.station, type(exc).__name__
+                )
+                raise
             finally:
                 proc.stdin.close()
 
@@ -183,20 +207,43 @@ async def decode(stream, start):
 
 
 async def relay(request, response, stream, start, remaining, expires):
-    import time
-
+    began = time.monotonic()
+    stage = "upstream"
+    sent = 0
     try:
         async with asyncio.timeout(expires - time.monotonic()):
             async with decode(stream, start) as pcm:
                 while remaining:
+                    stage = "pcm"
                     chunk = await asyncio.wait_for(
                         pcm.readexactly(min(3200, remaining)), 3
                     )
+                    stage = "device"
                     if not response.prepared:
                         await response.prepare(request)
                     await asyncio.wait_for(response.write(chunk), 3)
+                    if not sent:
+                        logger.info(
+                            "Stream %s first PCM write after %.2fs",
+                            stream.station,
+                            time.monotonic() - began,
+                        )
+                    sent += len(chunk)
                     remaining -= len(chunk)
-    except (asyncio.IncompleteReadError, OSError, aiohttp.ClientError, TimeoutError):
+    except (
+        asyncio.IncompleteReadError,
+        OSError,
+        aiohttp.ClientError,
+        TimeoutError,
+    ) as exc:
+        logger.info(
+            "Stream %s stage=%s error=%s elapsed=%.2fs bytes=%d",
+            stream.station,
+            stage,
+            type(exc).__name__,
+            time.monotonic() - began,
+            sent,
+        )
         if not response.prepared:
             raise web.HTTPBadGateway() from None
         if request.transport:

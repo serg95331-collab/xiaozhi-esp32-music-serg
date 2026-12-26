@@ -3,12 +3,17 @@
 #include "application.h"
 #include "mcp_server.h"
 #include "music.h"
+#include "stations.h"
+#include <esp_random.h>
 
 namespace music {
 namespace {
 ToolResult Invoke(const std::string& op, const PropertyList& p) {
     Command c{op};
-    if (op != "status") {
+    if (op == "radio") {
+        c.track = p["station"].value<std::string>();
+        c.request = c.playback = "radio_" + std::to_string(esp_random()) + "_" + std::to_string(esp_random());
+    } else if (op != "status") {
         c.request = p["request_id"].value<std::string>();
         c.playback = p["playback_id"].value<std::string>();
     }
@@ -20,7 +25,7 @@ ToolResult Invoke(const std::string& op, const PropertyList& p) {
         c.start = p["start_ms"].value<int>();
     }
     auto state = Application::GetInstance().GetDeviceState();
-    if ((op == "play" || op == "resume") &&
+    if ((op == "play" || op == "radio" || op == "resume") &&
         (state == kDeviceStateUpgrading || state == kDeviceStateWifiConfiguring ||
          state == kDeviceStateAudioTesting))
         return std::unexpected(R"({"ok":false,"code":"BUSY","retryable":true})");
@@ -32,6 +37,13 @@ ToolResult Invoke(const std::string& op, const PropertyList& p) {
 }  // namespace
 
 void Register(McpServer& server) {
+    std::string description = "Включить интернет-радио напрямую на устройстве. Для радио сразу вызывай этот инструмент без music.search и music.authorize. station = код из списка. Для паузы, продолжения и остановки используй self.music.pause/resume/stop с playback_id из ответа. ";
+    for (const auto& station : stations)
+        description += std::string(station.id) + " " + station.title + ", ";
+    PropertyList radio;
+    radio.AddProperty(Property("station", kPropertyTypeString));
+    server.AddTool("self.music.radio", description, radio,
+                   [](const PropertyList& args) { return Invoke("radio", args); });
     for (std::string op : {"play", "pause", "resume", "stop", "status"}) {
         PropertyList p;
         if (op != "status") {

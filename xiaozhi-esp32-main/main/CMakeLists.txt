@@ -1234,6 +1234,7 @@ if(IDF_TARGET STREQUAL "esp32s3")
     list(APPEND MAIN_PRIV_REQUIRES_EXTRA esp_driver_usb_serial_jtag)
 endif()
 if(CONFIG_MUSIC_PLAYER)
+    list(APPEND SOURCES "music/radio.cc")
     list(APPEND SOURCES "music/music.cc" "music/media_reader.cc" "music/music_tools.cc" "music/validation.cc")
 endif()
 idf_component_register(SRCS ${SOURCES}

@@ -138,6 +138,31 @@ class TestStreams(unittest.IsolatedAsyncioTestCase):
             svc.media = False
             self.assertFalse((await svc.search("Signal"))["items"][0]["playable"])
 
+    async def test_stream_timeout_logs_no_url(self):
+        for key, label in (("ST002", "ST002"), ("secret", "-")):
+            rec = next(iter(self.catalog(key=key).records.values()))
+            with (
+                patch("aiohttp.ClientSession.get") as get,
+                self.assertLogs("media", "INFO") as logs,
+            ):
+                get.return_value.__aenter__.side_effect = TimeoutError(
+                    "secret " + rec.url
+                )
+                with self.assertRaises(web.HTTPBadGateway):
+                    await relay(
+                        None,
+                        MagicMock(prepared=False),
+                        rec,
+                        0,
+                        3200,
+                        time.monotonic() + 10,
+                    )
+            self.assertIn(
+                f"Stream {label} stage=upstream error=TimeoutError", logs.output[0]
+            )
+            self.assertNotIn("secret", str(logs.output))
+            self.assertNotIn(rec.url, str(logs.output))
+
     async def test_compressed_radio(self):
         for fmt, mux in (("mp3", "mp3"), ("aac", "adts")):
             audio = await asyncio.to_thread(

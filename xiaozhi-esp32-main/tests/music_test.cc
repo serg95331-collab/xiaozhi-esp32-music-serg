@@ -5,6 +5,13 @@
 #include <thread>
 #include "music_tools.h"
 #include "stream.h"
+#include "stations.h"
+music::Result music::ReadRadio(const Source& s) {
+    assert(s.station && s.duration == 0);
+    Frame silence{};
+    while (Push(s.ticket, silence)) {}
+    return {};
+}
 using namespace music;
 using namespace std::chrono_literals;
 std::atomic<int> readers{}, calls{};
@@ -87,6 +94,38 @@ int main(int argc, char**) {
         check("stopped");
         return 0;
     }
+    auto radio_valid = [](const char* raw) {
+        auto obj = cJSON_Parse(raw);
+        bool ok = Valid("self.music.radio", obj);
+        cJSON_Delete(obj);
+        return ok;
+    };
+    for (auto& st : stations) {
+        assert(FindStation(st.id) == &st);
+        std::string_view url = st.url;
+        assert(url.starts_with("https://") && url.find_first_of("?#@") == url.npos);
+        assert(radio_valid(("{\"station\":\"" + std::string(st.id) + "\"}").c_str()));
+    }
+    for (auto raw : {R"({})", R"({"station":"ST000"})", R"({"station":2})",
+                     R"({"station":"ST002","url":"x"})", R"({"station":"ST002","station":"ST003"})",
+                     R"({"station":"https://example.invalid"})"})
+        assert(!radio_valid(raw));
+    assert(!Execute({"radio", "live1", "live1", "ST002"}).error);
+    Complete(next());
+    check("playing");
+    assert(!Execute({"radio", "live2", "live2", "ST003"}).error);
+    Complete(next());
+    check("ST003");
+    Interrupt();
+    check("interrupted");
+    assert(!Execute({"resume", "continue", "live2"}).error);
+    Complete(next());
+    assert(!Execute({"pause", "hold", "live2"}).error);
+    check("paused");
+    assert(!Execute({"stop", "off", "live2"}).error);
+    wait_idle();
+    assert(calls == 0);
+    puts("PASS independent radio catalog, validation, switch, interrupt, resume, pause, stop");
     auto valid = [](const char* raw) {
         auto obj = cJSON_Parse(raw);
         bool ok = Valid("self.music.play", obj);

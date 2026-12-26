@@ -1,4 +1,5 @@
 #include "music.h"
+#include "stations.h"
 #include "music_tools.h"
 namespace music {
 namespace {
@@ -31,6 +32,10 @@ bool Text(std::string_view s, size_t max) {
 bool Valid(std::string_view name, const cJSON* args) {
     if (!cJSON_IsObject(args))
         return false;
+    if (name == "self.music.radio") {
+        auto id = cJSON_GetObjectItemCaseSensitive(args, "station");
+        return cJSON_IsString(id) && id == args->child && !id->next && FindStation(id->valuestring);
+    }
     if (name == "self.music.status")
         return !args->child;
     bool play = name == "self.music.play";

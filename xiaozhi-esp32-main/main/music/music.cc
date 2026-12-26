@@ -1,4 +1,5 @@
 #include "music.h"
+#include "stations.h"
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
@@ -33,6 +34,7 @@ std::mutex mu;
 std::condition_variable cv;
 State state = stopped;
 std::string playback, track, last;
+const Station* live = nullptr;
 int pos = 0, duration = 0, retries = 0;
 const char* error = nullptr;
 uint32_t generation = 1;
@@ -57,6 +59,7 @@ void Cancel(State next) {
 void Clear() {
     Cancel(stopped);
     playback.clear();
+    live = nullptr;
     track.clear();
     last.clear();
     error = nullptr;
@@ -88,9 +91,9 @@ void Worker() {
     std::unique_lock lock(mu);
     while (requested) {
         requested = false;
-        Source s{generation, playback, pos, duration};
+        Source s{generation, playback, pos, duration, live};
         lock.unlock();
-        auto r = Read(s);
+        auto r = s.station ? ReadRadio(s) : Read(s);
         lock.lock();
         if (generation != s.ticket)
             continue;
@@ -134,7 +137,7 @@ void Start() {
                 Worker();
                 vTaskDelete(nullptr);
             },
-            "music", 9216, nullptr, 3, nullptr) != pdPASS) {
+            "music", 16384, nullptr, 3, nullptr) != pdPASS) {
         running = false;
         Fail("NO_MEMORY");
     }
@@ -157,12 +160,16 @@ Response Execute(const Command& c) {
     for (const auto& e : cache)
         if (e.until > now && e.cmd.request == c.request)
             return e.cmd == c ? Ack(c) : Reject("CONFLICT");
-    if (c.op == "play") {
+    if (c.op == "play" || c.op == "radio") {
+        const auto* station = c.op == "radio" ? FindStation(c.track) : nullptr;
+        if (c.op == "radio" && !station)
+            return Reject("NOT_FOUND");
         Cancel(pending);
+        live = station;
         playback = c.playback;
         track = c.track;
         pos = c.start;
-        duration = c.duration;
+        duration = live ? 0 : c.duration;
         retries = 0;
         error = nullptr;
     } else if (playback.empty() || playback != c.playback)
@@ -171,9 +178,10 @@ Response Execute(const Command& c) {
         Clear();
     else if (c.op == "pause" && state >= pending && state <= paused)
         Cancel(paused);
-    else if (c.op == "resume" && (state == paused || state == interrupted))
+    else if (c.op == "resume" && (state == paused || state == interrupted)) {
+        retries = 0;
         Cancel(pending);
-    else
+    } else
         return Reject("BAD_STATE");
     if (state != stopped)
         last = c.request;
@@ -235,7 +243,7 @@ uint32_t Prepare(std::vector<int16_t>& pcm, int rate, int channels, bool drained
         state = buffering;
         return 0;
     }
-    if (!streaming && count < std::min(10, (duration - pos) / 20))
+    if (!streaming && count < (live ? std::min(15, capacity) : std::min(10, (duration - pos) / 20)))
         return 0;
     streaming = true;
     auto& frame = ring[front];
@@ -269,7 +277,10 @@ void Complete(uint32_t ticket) {
     if (pos + 20 == duration)
         ESP_LOGI("Music", "Output complete: %d ms", duration);
 #endif
-    pos += 20;
+    if (pos < 2147483620)
+        pos += 20;
+    if (live && pos % 60000 == 0)
+        retries = 0;
     if (pos == duration)
         Cancel(ended);
     else
