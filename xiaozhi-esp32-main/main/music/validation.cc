@@ -32,6 +32,19 @@ bool Text(std::string_view s, size_t max) {
 bool Valid(std::string_view name, const cJSON* args) {
     if (!cJSON_IsObject(args))
         return false;
+    if (name == "self.music.jamendo") {
+        bool query = false, artist = false;
+        for (auto item = args->child; item; item = item->next) {
+            if (!item->string || !cJSON_IsString(item)) return false;
+            std::string_view key = item->string, value = item->valuestring;
+            if (value.find_first_not_of(' ') == value.npos || value.find("://") != value.npos ||
+                !Text(value, key == "query" ? 192 : 96)) return false;
+            if (key == "query" && !query) query = true;
+            else if (key == "artist" && !artist) artist = true;
+            else return false;
+        }
+        return query;
+    }
     if (name == "self.music.radio") {
         auto id = cJSON_GetObjectItemCaseSensitive(args, "station");
         return cJSON_IsString(id) && id == args->child && !id->next && FindStation(id->valuestring);

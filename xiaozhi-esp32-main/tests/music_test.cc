@@ -6,6 +6,7 @@
 #include "music_tools.h"
 #include "stream.h"
 #include "stations.h"
+#include "jamendo.h"
 music::Result music::ReadRadio(const Source& s) {
     assert(s.station && s.duration == 0);
     Frame silence{};
@@ -94,6 +95,30 @@ int main(int argc, char**) {
         check("stopped");
         return 0;
     }
+    auto jam_valid = [](const char* raw) {
+        auto obj = cJSON_Parse(raw);
+        bool ok = Valid("self.music.jamendo", obj);
+        cJSON_Delete(obj);
+        return ok;
+    };
+    assert(jam_valid(R"({"query":"Sunrise","artist":"Makis Hager"})"));
+    assert(jam_valid(R"({"query":"Тест"})"));
+    for (auto raw : {R"({"query":"   "})", R"({"artist":"X"})", R"({"query":3})",
+                     R"({"query":"http://example.com"})", R"({"query":"x","query":"y"})",
+                     R"({"query":"x","client_id":"foo"})"})
+        assert(!jam_valid(raw));
+    assert(jamendo::Encode("A &Б") == "A%20%26%D0%91");
+    assert(jamendo::ClientId("abcdef12") && !jamendo::ClientId("abcdef1/"));
+    auto parse = [](std::string s) { return jamendo::Parse(s.data(), s.size()); };
+    auto jam = parse(R"({"headers":{"status":"success"},"results":[{"id":"32","name":"A","artist_name":"B","audio":"secret"}]})");
+    assert(!jam.error && jam.json.find("secret") == jam.json.npos &&
+           jam.json.find("jamendo.com/track/32") != jam.json.npos &&
+           jam.json.find("\"playable\":false") != jam.json.npos);
+    assert(!parse(R"({"headers":{"status":"success"},"results":[]})").error);
+    assert(parse(R"({"headers":{"status":"failed"}})").error);
+    assert(parse(R"({"headers":{"status":"success"},"results":[{}]})").error);
+    assert(parse("{").error);
+    puts("PASS Jamendo MCP, encoding, metadata only, malformed and empty responses");
     auto radio_valid = [](const char* raw) {
         auto obj = cJSON_Parse(raw);
         bool ok = Valid("self.music.radio", obj);

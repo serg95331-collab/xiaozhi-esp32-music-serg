@@ -7,6 +7,8 @@
 #include "mcp_server.h"
 #if CONFIG_MUSIC_PLAYER
 #include "music/music_tools.h"
+#include <atomic>
+#include <esp_timer.h>
 #endif
 #include <esp_app_desc.h>
 #include <esp_log.h>
@@ -462,9 +464,12 @@ void McpServer::DoToolCall(McpRequestContext context, std::shared_ptr<McpTool> t
             return;
         }
     }
-    Application::GetInstance().Schedule([this, context = std::move(context), tool = std::move(tool),
+#if CONFIG_MUSIC_PLAYER
+    const bool search = tool->name() == "self.music.jamendo";
+#endif
+    auto invoke = [this, context, tool = std::move(tool),
                                          arguments = std::move(arguments),
-                                         response_sender = std::move(response_sender)]() {
+                                         response_sender]() {
         auto result = tool->Call(arguments, context);
         if (!result) {
             if (context.modern
@@ -482,5 +487,29 @@ void McpServer::DoToolCall(McpRequestContext context, std::shared_ptr<McpTool> t
             return;
         }
         ReplyResult(context, *result, response_sender);
-    });
+    };
+#if CONFIG_MUSIC_PLAYER
+    if (search) {
+        // TLS must not block the application loop or its audio state transitions.
+        static std::atomic<bool> busy{false};
+        static int64_t next = 0;
+        bool acquired = !busy.exchange(true);
+        if (acquired && esp_timer_get_time() >= next) {
+            auto* task = new (std::nothrow) decltype(invoke)(invoke);
+            if (task && xTaskCreate([](void* arg) {
+                    auto* work = static_cast<decltype(invoke)*>(arg);
+                    (*work)();
+                    delete work;
+                    next = esp_timer_get_time() + 1000000;
+                    busy = false;
+                    vTaskDelete(nullptr);
+                }, "jamendo", 14336, task, 3, nullptr) == pdPASS) return;
+            delete task;
+        }
+        if (acquired) busy = false;
+        ReplyError(context, -32000, "Jamendo busy", response_sender);
+        return;
+    }
+#endif
+    Application::GetInstance().Schedule(std::move(invoke));
 }
