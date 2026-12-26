@@ -6,6 +6,7 @@
 #include <string_view>
 #ifdef ESP_PLATFORM
 #include <esp_heap_caps.h>
+#include <esp_log.h>
 #include <esp_random.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -62,6 +63,9 @@ void Clear() {
     pos = duration = 0;
 }
 void Fail(const char* code) {
+#ifdef ESP_PLATFORM
+    ESP_LOGW("Music", "Playback error: %s", code);
+#endif
     Cancel(failed);
     error = code;
 }
@@ -190,6 +194,10 @@ bool Active() {
     std::lock_guard lock(mu);
     return running || (state >= pending && state <= playing);
 }
+bool Pending() {
+    std::lock_guard lock(mu);
+    return state == pending;
+}
 bool Current(uint32_t ticket) {
     std::lock_guard lock(mu);
     return ticket == generation;
@@ -255,6 +263,12 @@ void Complete(uint32_t ticket) {
     std::lock_guard lock(mu);
     if (ticket != generation)
         return;
+#ifdef ESP_PLATFORM
+    if (state == buffering)
+        ESP_LOGI("Music", "Output started at %d ms", pos);
+    if (pos + 20 == duration)
+        ESP_LOGI("Music", "Output complete: %d ms", duration);
+#endif
     pos += 20;
     if (pos == duration)
         Cancel(ended);

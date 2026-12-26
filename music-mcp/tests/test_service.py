@@ -1,4 +1,5 @@
 from unittest import IsolatedAsyncioTestCase
+from unittest.mock import AsyncMock
 
 from providers import Track, rank
 from server import bridge
@@ -7,6 +8,18 @@ from tests.test_local import library
 
 
 class TestPolicy(IsolatedAsyncioTestCase):
+    async def test_local_first(self):
+        remote = AsyncMock()
+        remote.name = "jamendo"
+        remote.search.return_value = []
+        svc = Service(library(self), [remote], media=True, local_first=True)
+        result = await svc.search("Звезда")
+        remote.search.assert_not_awaited()
+        (item,) = result["items"]
+        self.assertTrue(item["playable"])
+        await svc.search("Other title")
+        remote.search.assert_awaited_once()
+
     async def test_version_and_scope(self):
         svc = Service(library(self), media=True)
         rec = next(iter(svc.local.records.values()))

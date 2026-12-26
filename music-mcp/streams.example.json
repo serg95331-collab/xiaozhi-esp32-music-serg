@@ -1,0 +1,18 @@
+[
+  {
+    "source": "radio",
+    "title": "Радио Маяк студии",
+    "format": "mp3",
+    "url": "https://example.invalid/live.mp3",
+    "authorized": false
+  },
+  {
+    "source": "online",
+    "artist": "Студия",
+    "title": "Моя запись",
+    "duration_ms": 10000,
+    "format": "wav",
+    "url": "https://example.invalid/recording.wav",
+    "authorized": false
+  }
+]

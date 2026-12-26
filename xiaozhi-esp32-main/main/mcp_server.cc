@@ -285,11 +285,14 @@ void McpServer::ParseMessage(const cJSON* json, ResponseSender response_sender, 
         }
 #if CONFIG_MUSIC_PLAYER
         if (tool->name().starts_with("self.music.")) {
+            ESP_LOGI(TAG, "Music command: %s", tool->name().c_str());
             if (!trusted_music) {
+                ESP_LOGW(TAG, "Music denied: untrusted transport");
                 ReplyResult(context, R"({"isError":true,"content":[{"type":"text","text":"{\"ok\":false,\"code\":\"DENIED\",\"retryable\":false}"}]})", response_sender);
                 return;
             }
             if (!music::Valid(tool->name(), arguments)) {
+                ESP_LOGW(TAG, "Music rejected: invalid arguments");
                 ReplyError(context, -32602, "Invalid music arguments", response_sender);
                 return;
             }

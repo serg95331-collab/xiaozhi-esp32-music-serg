@@ -47,9 +47,16 @@ class Grant:
 class Service:
     """One process per authenticated gateway, owner and pinned device."""
 
-    def __init__(self, local, others=(), *, media=False):
+    def __init__(
+        self, local, others=(), *, media=False, streams=None, local_first=False
+    ):
         self.local = local
+        self.local_first = local_first
         self.providers = [local, *others]
+        self.streams = streams.records if streams else {}
+        self.stream_catalog = streams
+        if streams:
+            self.providers.append(streams)
         self.media = media
         self.issued = {}
         self.grants = {}
@@ -76,23 +83,49 @@ class Service:
             except Exception:  # noqa: BLE001 - isolate provider failures
                 return Failure("NETWORK")
 
-        results = await asyncio.gather(*(fetch(p) for p in self.providers))
+        # Keep exact local title searches private and independent of provider latency.
+        providers = self.providers
+        key = normalize(query)
+        if (
+            self.local_first
+            and not artist
+            and any(
+                normalize(r.track.title) == key for r in self.local.records.values()
+            )
+        ):
+            providers = [p for p in providers if p is self.local or p.name == "streams"]
+        stations = (
+            self.stream_catalog.stations(query)
+            if self.stream_catalog and not artist
+            else None
+        )
+        if stations is not None:
+            providers = [self.stream_catalog]
+            results = [stations]
+        else:
+            results = await asyncio.gather(*(fetch(p) for p in providers))
         errors = {
             p.name: r.result()
-            for p, r in zip(self.providers, results)
+            for p, r in zip(providers, results)
             if isinstance(r, Failure)
         }
         if len(errors) == len(results):
             raise results[0]
         tracks = [t for r in results if isinstance(r, list) for t in r]
-        chosen = await asyncio.to_thread(rank, tracks, query, artist, max(2, limit))
+        chosen = (
+            stations
+            if stations is not None
+            else await asyncio.to_thread(rank, tracks, query, artist, max(2, limit))
+        )
         now = time.monotonic()
         self.issued = {k: v for k, v in self.issued.items() if v > now}
         items = []
         for t in chosen[:limit]:
             self.issued[t.id] = now + 300
             item = t.item()
-            item["playable"] &= self.media
+            item["playable"] = self.media and (
+                t.id in self.local.records or t.id in self.streams
+            )
             items.append(item)
         return {
             "ok": True,
@@ -112,14 +145,15 @@ class Service:
             raise Failure("CONFLICT")
         if not grant and self.issued.get(track_id, 0) <= now:
             raise Failure("NOT_FOUND")
-        rec = self.local.records.get(track_id)
+        rec = self.local.records.get(track_id) or self.streams.get(track_id)
         if not rec or not self.media:
             raise Failure("DENIED")
-        try:
-            with rec.open():
-                pass
-        except (OSError, ValueError):
-            raise Failure("NOT_FOUND")
+        if track_id not in self.streams:
+            try:
+                with rec.open():
+                    pass
+            except (OSError, ValueError):
+                raise Failure("NOT_FOUND")
         if not grant:
             if len(self.grants) >= 64:
                 raise Failure("BUSY")

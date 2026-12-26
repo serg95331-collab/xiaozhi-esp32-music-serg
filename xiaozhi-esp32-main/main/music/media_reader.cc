@@ -1,6 +1,10 @@
 #include <esp_heap_caps.h>
 #include <esp_http_client.h>
+#include <esp_log.h>
+#include <esp_partition.h>
+#include <lwip/inet.h>
 #include <nvs.h>
+#include <nvs_flash.h>
 #include <cctype>
 #include <cstring>
 #include <memory>
@@ -11,6 +15,7 @@ namespace music {
 namespace {
 struct Credentials {
     char ca[4096], cert[4096], key[4096];
+    char addr[INET_ADDRSTRLEN] = {};
     ~Credentials() {
         volatile char* p = key;
         for (size_t i = 0; i < sizeof(key); ++i)
@@ -18,13 +23,27 @@ struct Credentials {
     }
     bool Load() {
         nvs_handle_t h;
-        if (nvs_open("music", NVS_READONLY, &h) != ESP_OK)
+        constexpr auto label = "music_tls";
+        const bool dedicated =
+            esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_NVS,
+                                     label) != nullptr;
+        if (dedicated) {
+            if (nvs_flash_init_partition(label) != ESP_OK ||
+                nvs_open_from_partition(label, "music", NVS_READONLY, &h) != ESP_OK)
+                return false;
+        } else if (nvs_open("music", NVS_READONLY, &h) != ESP_OK)
             return false;
         auto get = [&](const char* name, char* dest) {
             size_t size = 4096;
             return nvs_get_str(h, name, dest, &size) == ESP_OK && size > 1;
         };
         bool ok = get("ca", ca) && get("cert", cert) && get("key", key);
+        if (dedicated) {
+            size_t size = sizeof(addr);
+            in_addr ip{};
+            ok = ok && nvs_get_str(h, "addr", addr, &size) == ESP_OK &&
+                 inet_pton(AF_INET, addr, &ip) == 1;
+        }
         nvs_close(h);
         return ok;
     }
@@ -54,13 +73,17 @@ Result Read(const Source& s) {
     std::unique_ptr<Credentials> creds(new (std::nothrow) Credentials);
     if (!creds)
         return {"NO_MEMORY"};
-    if (!creds->Load())
+    if (!creds->Load()) {
+        ESP_LOGE("Music", "Device credentials unavailable");
         return {"DENIED"};
-    auto url = "https://" + std::string(host) + "/v1/playbacks/" + s.playback +
-               "/audio?start_ms=" + std::to_string(s.start);
+    }
+    // The LAN address selects the route. Verify the configured TLS identity even without mDNS.
+    auto url = "https://" + std::string(creds->addr[0] ? creds->addr : CONFIG_MUSIC_HOST) +
+               "/v1/playbacks/" + s.playback + "/audio?start_ms=" + std::to_string(s.start);
     Headers headers{s.start, (s.duration - s.start) * 32};
     esp_http_client_config_t cfg{};
     cfg.url = url.c_str();
+    cfg.common_name = CONFIG_MUSIC_HOST;
     cfg.cert_pem = creds->ca;
     cfg.client_cert_pem = creds->cert;
     cfg.client_key_pem = creds->key;
@@ -81,6 +104,7 @@ Result Read(const Source& s) {
     if (opened != ESP_OK) {
         int tls = 0, flags = 0;
         esp_http_client_get_and_clear_last_tls_error(client, &tls, &flags);
+        ESP_LOGW("Music", "Connection failed: %d, TLS flags %d", opened, flags);
         if (flags)
             return {"DENIED"};
         return {opened == ESP_ERR_NO_MEM ? "NO_MEMORY" : "NETWORK"};
@@ -92,6 +116,8 @@ Result Read(const Source& s) {
     if (size < 0 && esp_http_client_get_status_code(client) <= 0)
         return {"NETWORK"};
     auto result = headers.Validate(esp_http_client_get_status_code(client), size);
+    ESP_LOGI("Music", "Media HTTP %d, start %d ms", esp_http_client_get_status_code(client),
+             s.start);
     if (result.error)
         return result;
     if (esp_http_client_is_chunked_response(client))

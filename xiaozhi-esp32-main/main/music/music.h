@@ -21,6 +21,7 @@ Response Execute(const Command&);
 void Interrupt(bool include_pending = false);
 void Stop();
 bool Active();
+bool Pending();
 // Called only by AudioOutputTask. A ticket expires on every cancellation.
 uint32_t Prepare(std::vector<int16_t>& pcm, int rate, int channels, bool drained);
 bool Current(uint32_t ticket);

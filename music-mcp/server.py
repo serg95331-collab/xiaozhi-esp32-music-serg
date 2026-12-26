@@ -3,6 +3,7 @@ import json
 import logging
 import os
 import ssl
+import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -15,10 +16,37 @@ from media import media_app, tls
 from providers.jamendo import Jamendo
 from providers.local import Local
 from providers.netease import NetEase
+from providers.streams import Streams
 from rpc import RPC
 from service import Service
 
 logger = logging.getLogger(__name__)
+
+
+def local_settings(path=".env"):
+    allowed = {
+        "MCP_ENDPOINT_FILE",
+        "LIBRARY",
+        "STREAMS_FILE",
+        "ENABLE_MEDIA",
+        "MEDIA_HOST",
+        "MEDIA_PORT",
+        "MEDIA_CERT",
+        "MEDIA_KEY",
+        "DEVICE_CA",
+        "DEVICE_SHA256",
+        "ENDPOINT_CA",
+        "JAMENDO_CLIENT_ID_FILE",
+        "NCM_CLI_JS",
+    }
+    for name in allowed | {"JAMENDO_CLIENT_ID", "MCP_ENDPOINT"}:
+        os.environ.pop(name, None)
+    for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
+        key, sep, value = line.partition("=")
+        if sep and key.strip() in allowed:
+            os.environ[key.strip()] = value.strip()
+    if not os.getenv("JAMENDO_CLIENT_ID_FILE") and Path("secrets/jamendo").is_file():
+        os.environ["JAMENDO_CLIENT_ID_FILE"] = "secrets/jamendo"
 
 
 class Direct(connect):
@@ -48,6 +76,7 @@ async def bridge(service, url, context):
     async with Direct(
         url, ssl=context, open_timeout=5, close_timeout=3, max_size=65536, proxy=None
     ) as ws:
+        logger.warning("MCP WebSocket connected")
         rpc = RPC(service)
         async for raw in ws:
             response = await rpc.reply(raw)
@@ -56,12 +85,21 @@ async def bridge(service, url, context):
 
 
 async def main():
+    logging.basicConfig(
+        level=logging.WARNING, format="%(asctime)s %(name)s %(message)s"
+    )
+    for module in ("rpc", "media"):
+        logging.getLogger(module).setLevel(logging.INFO)
     logging.getLogger("websockets").disabled = True
     url = setting("MCP_ENDPOINT")
     if not url or os.getenv("DEDICATED_ROUTE") != "1":
         raise SystemExit("Configure a private MCP_ENDPOINT and DEDICATED_ROUTE=1")
     context = ssl.create_default_context(cafile=os.getenv("ENDPOINT_CA") or None)
     lib = Local(os.getenv("LIBRARY") or "library")
+    logger.warning(
+        "Audio delivery %s",
+        "enabled" if os.getenv("ENABLE_MEDIA") == "1" else "disabled",
+    )
     logger.warning("Local tracks %d, skipped %d", len(lib.records), lib.skipped)
     async with aiohttp.ClientSession(
         timeout=aiohttp.ClientTimeout(total=8, connect=5, sock_read=3),
@@ -70,9 +108,28 @@ async def main():
         providers = []
         if key := setting("JAMENDO_CLIENT_ID"):
             providers.append(Jamendo(http, key))
+            logger.warning("Jamendo search configured")
         if script := os.getenv("NCM_CLI_JS"):
             providers.append(NetEase(script))
-        svc = Service(lib, providers, media=os.getenv("ENABLE_MEDIA") == "1")
+        path = os.getenv("STREAMS_FILE")
+        streams = Streams(path) if path else None
+        if streams:
+            logger.warning(
+                "Catalog entries %d, enabled streams %d",
+                len(streams.catalog),
+                len(streams.records),
+            )
+            if streams.records and os.getenv("ENABLE_MEDIA") == "1":
+                import imageio_ffmpeg
+
+                imageio_ffmpeg.get_ffmpeg_exe()
+        svc = Service(
+            lib,
+            providers,
+            media=os.getenv("ENABLE_MEDIA") == "1",
+            streams=streams,
+            local_first=True,
+        )
         runner = None
         if svc.media:
             ctx = tls(
@@ -89,6 +146,7 @@ async def main():
                 int(os.getenv("MEDIA_PORT", "8443")),
                 ssl_context=ctx,
             ).start()
+            logger.warning("mTLS media listener ready")
         try:
             delay = 1
             while True:
@@ -106,6 +164,8 @@ async def main():
 
 if __name__ == "__main__":
     try:
+        if sys.argv[1:] == ["--local-settings"]:
+            local_settings()
         asyncio.run(main())
     except KeyboardInterrupt:
         pass

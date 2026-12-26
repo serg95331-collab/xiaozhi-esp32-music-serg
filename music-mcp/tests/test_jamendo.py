@@ -35,7 +35,8 @@ class TestJamendo(IsolatedAsyncioTestCase):
         item = (await svc.search("rain"))["items"][0]
         self.assertFalse(item["playable"])
         self.assertEqual(item["duration_ms"], 51000)
-        self.assertNotIn("https", str(item))
+        self.assertEqual(item["page"], "https://www.jamendo.com/track/12")
+        self.assertNotIn("https://invalid/", str(item))
         with self.assertRaisesRegex(Failure, "DENIED"):
             await svc.authorize("r", item["track_id"])
         self.assertFalse(http.get.call_args.kwargs["allow_redirects"])

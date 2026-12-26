@@ -1,5 +1,6 @@
 import asyncio
 import hashlib
+import logging
 import re
 import ssl
 import time
@@ -7,6 +8,7 @@ import wave
 
 from aiohttp import web
 
+from providers.streams import relay
 from service import PROFILE, Failure
 
 
@@ -44,7 +46,8 @@ def media_app(service, fingerprint):
             raise web.HTTPNotFound()
         if grant.expires <= time.monotonic():
             raise web.HTTPGone()
-        rec = service.local.records.get(grant.track_id)
+        stream = service.streams.get(grant.track_id)
+        rec = stream or service.local.records.get(grant.track_id)
         if not service.media or not rec:
             raise web.HTTPForbidden()
         pos = request.query.get("start_ms", "0")
@@ -60,6 +63,9 @@ def media_app(service, fingerprint):
         if active.locked():
             raise web.HTTPTooManyRequests()
         start = int(pos)
+        logging.getLogger(__name__).info(
+            "Authenticated media request: %s, offset %d ms", rec.track.source, start
+        )
         remaining = (rec.track.duration_ms - start) * 32
         response = web.StreamResponse(
             headers={
@@ -70,6 +76,11 @@ def media_app(service, fingerprint):
                 "Cache-Control": "no-store",
             }
         )
+        if stream:
+            async with active:
+                return await relay(
+                    request, response, stream, start, remaining, grant.expires
+                )
         try:
             file = rec.open()
         except (OSError, ValueError):

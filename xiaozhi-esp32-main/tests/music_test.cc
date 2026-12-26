@@ -128,12 +128,17 @@ int main(int argc, char**) {
     assert(!Execute(play).error);
     assert(!Prepare(pcm, 24000, 1, false));
     check("pending");
+    assert(Pending());
     Interrupt();
     check("pending");
+    assert(Pending());
     Interrupt(true);
     check("interrupted");
+    assert(!Pending());
     assert(!Execute({"resume", "user_resume", "local"}).error);
+    assert(Pending());
     auto t = next();
+    assert(!Pending());
     assert(pcm.size() == 480 && pcm.back() == -1);
     Complete(t);
     check("playing");

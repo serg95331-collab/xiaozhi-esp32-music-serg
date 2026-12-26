@@ -342,6 +342,18 @@ void Application::Run() {
 
         if (bits & MAIN_EVENT_CLOCK_TICK) {
             clock_ticks_++;
+#if CONFIG_MUSIC_PLAYER
+            // Some gateways deliver the tool call without a final TTS stop.
+            if (GetDeviceState() == kDeviceStateListening && music::Pending() &&
+                clock_ticks_ >= 2 && audio_service_.IsPlaybackIdle() &&
+                audio_service_.IsPlaybackOutputDrained() && protocol_) {
+                ESP_LOGI(TAG, "Music pending, finishing voice turn");
+                if (protocol_->IsAudioChannelOpened())
+                    protocol_->CloseAudioChannel();
+                else
+                    SetDeviceState(kDeviceStateIdle);
+            }
+#endif
             auto display = Board::GetInstance().GetDisplay();
             display->UpdateStatusBar();
 
@@ -771,6 +783,13 @@ void Application::InitializeProtocol() {
                         tts_accepting_ = false;
                     }
                     if (GetDeviceState() == kDeviceStateSpeaking) {
+#if CONFIG_MUSIC_PLAYER
+                        if (music::Pending() && protocol_ && protocol_->IsAudioChannelOpened()) {
+                            ESP_LOGI(TAG, "Music pending after speech");
+                            protocol_->CloseAudioChannel();
+                            return;
+                        }
+#endif
                         if (listening_mode_ == kListeningModeManualStop) {
                             SetDeviceState(kDeviceStateIdle);
                         } else {

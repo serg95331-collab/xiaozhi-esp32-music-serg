@@ -67,12 +67,15 @@ class Track:
         return data
 
     def item(self):
-        return dict(
+        item = dict(
             self.public(),
             album=self.album,
             source=self.source,
             playable=self.source == "local",
         )
+        if self.source == "jamendo" and self.key.isascii() and self.key.isdigit():
+            item["page"] = "https://www.jamendo.com/track/" + self.key
+        return item
 
 
 class Provider(Protocol):
@@ -112,7 +115,7 @@ def rank(tracks, q, artist, limit):
     matches = []
     for t in tracks:
         points = score(t, q, artist)
-        if points or (t.source != "local" and not artist):
+        if points or (t.source in ("jamendo", "netease") and not artist):
             matches.append((points, t))
     result = []
     for _, t in sorted(matches, key=lambda pair: (-pair[0], pair[1].source != "local")):
